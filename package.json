@@ -22,6 +22,8 @@
     "demo:reset": "npm run build:node && node --env-file-if-exists=.env dist/demo-reset.mjs",
     "samples:render": "node scripts/documents/render-samples.mjs",
     "samples:extract": "node scripts/build-node.mjs extract-samples && node --env-file-if-exists=.env dist/extract-samples.mjs",
+    "eval:render": "node scripts/documents/render-dataset.mjs",
+    "eval": "node scripts/build-node.mjs evaluate && node --env-file-if-exists=.env dist/evaluate.mjs",
     "check:queue": "npm run build:node && node --env-file-if-exists=.env dist/check-queue.mjs"
   },
   "dependencies": {

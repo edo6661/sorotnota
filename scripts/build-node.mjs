@@ -3,7 +3,7 @@ import { build } from "esbuild";
 
 const SERVICES = { worker: "src/worker/main.ts", setup: "src/server/setup.ts", "check-queue": "scripts/check-queue.ts", "demo-reset": "scripts/demo-reset.ts" };
 // local tools are built only when they are named, so they never reach an image
-const TOOLS = { "extract-samples": "scripts/documents/extract-samples.ts" };
+const TOOLS = { "extract-samples": "scripts/documents/extract-samples.ts", evaluate: "scripts/documents/evaluate.ts" };
 
 const names = process.argv.slice(2);
 const entryPoints = names.length > 0 ? Object.fromEntries(names.map((name) => [name, TOOLS[name]])) : SERVICES;

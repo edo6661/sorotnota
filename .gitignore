@@ -3,6 +3,7 @@ node_modules/
 dist/
 public/pdfjs/
 coverage/
+evaluation/mock-report.json
 next-env.d.ts
 *.tsbuildinfo
 *.log

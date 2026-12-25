@@ -43,6 +43,7 @@ export function truthOf(document) {
     // null when the print can be read two ways or shows no date
     issueDate: document.ambiguousDate ? null : (document.date ?? null),
     dueDate: document.due ?? null,
+    // some receipts never name their currency; a person still knows it
     currency: document.currency,
     subtotal, discount, tax, serviceCharge, total, taxIncluded,
     lineItems,
