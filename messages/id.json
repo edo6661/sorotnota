@@ -1,0 +1,57 @@
+{
+  "app": {
+    "name": "SorotNota",
+    "description": "Ubah invoice dan struk menjadi data yang sudah diperiksa dan siap diekspor."
+  },
+  "shell": {
+    "skipToContent": "Lompat ke isi",
+    "mainNavigation": "Utama",
+    "inbox": "Kotak masuk",
+    "accuracy": "Akurasi",
+    "language": "Bahasa",
+    "languageName": { "en": "English", "id": "Bahasa Indonesia" },
+    "switchTheme": "Ganti tampilan terang atau gelap"
+  },
+  "common": { "dismiss": "Tutup" },
+  "landing": {
+    "headline": "Lihat dari mana setiap nilai di invoice berasal.",
+    "intro": "SorotNota membaca invoice atau struk, menunjukkan kata sumber setiap nilai di dokumennya, dan menandai angka yang tidak cocok. Anda memeriksa, mengoreksi, lalu mengekspornya.",
+    "openInbox": "Buka kotak masuk"
+  },
+  "inbox": { "title": "Kotak masuk", "empty": "Belum ada dokumen" },
+  "accuracy": {
+    "title": "Akurasi",
+    "notMeasured": "Belum diukur",
+    "notMeasuredDetail": "Halaman ini akan menampilkan hasil uji pada sekumpulan dokumen, termasuk kegagalannya. Belum ada angka sampai pengujian itu dijalankan."
+  },
+  "notFound": {
+    "title": "Tidak ditemukan",
+    "detail": "Dokumen ini tidak ada atau sudah dihapus saat reset harian.",
+    "backToInbox": "Kembali ke kotak masuk"
+  },
+  "errorPage": { "title": "Halaman ini tidak bisa ditampilkan", "detail": "Ada yang gagal di sisi kami. Dokumen Anda tidak terpengaruh.", "retry": "Coba lagi" },
+  "errors": {
+    "NETWORK_ERROR": "Tidak ada koneksi ke server. Periksa jaringan Anda lalu coba lagi.",
+    "BAD_REQUEST": "Permintaan tidak dapat dipahami. Muat ulang halaman lalu coba lagi.",
+    "WORKSPACE_REQUIRED": "Ruang kerja Anda sudah dibersihkan. Ruang kerja dihapus setiap hari pukul 03.00 WIB. Coba lagi untuk memulai yang baru.",
+    "ORIGIN_NOT_ALLOWED": "Permintaan ini berasal dari situs lain dan diblokir.",
+    "NOT_FOUND": "Dokumen ini tidak ada atau sudah dihapus saat reset harian.",
+    "REVISION_CONFLICT": "Dokumen ini berubah di tab lain.",
+    "INVALID_STATUS": "Status dokumen ini sudah berubah, jadi tindakan ini tidak bisa dilakukan lagi.",
+    "WARNINGS_NOT_CONFIRMED": "Ada peringatan baru yang perlu diperiksa sebelum menyetujui.",
+    "NOT_APPROVED": "Hanya dokumen yang sudah disetujui yang bisa diekspor.",
+    "FILE_TOO_LARGE": "File ini lebih besar dari 10 MB.",
+    "VALIDATION_FAILED": "Nilai ini tidak valid.",
+    "UNSUPPORTED_FILE_TYPE": "Hanya file PDF, JPG, dan PNG yang didukung.",
+    "TOO_MANY_PAGES": "File ini lebih dari 5 halaman.",
+    "FILE_ENCRYPTED": "PDF ini dilindungi kata sandi.",
+    "FILE_CORRUPT": "File ini rusak dan tidak bisa dibuka.",
+    "REQUIRED_FIELDS_MISSING": "Masih ada kolom wajib yang kosong.",
+    "NOTHING_TO_EXPORT": "Belum ada dokumen yang disetujui untuk diekspor.",
+    "QUOTA_EXCEEDED": "Batas unggahan harian sudah tercapai.",
+    "RATE_LIMITED": "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
+    "INTERNAL_ERROR": "Ada yang gagal di sisi kami. Coba lagi.",
+    "AI_UNAVAILABLE": "Pembacaan dokumen baru sedang dimatikan. Dokumen contoh tetap bisa dipakai.",
+    "SERVICE_UNAVAILABLE": "Layanan sedang tidak tersedia. Coba lagi sebentar lagi."
+  }
+}

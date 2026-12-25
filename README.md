@@ -32,6 +32,7 @@ npm run dev:worker   # in a second terminal
 | Command | What it does |
 | :--- | :--- |
 | `npm run lint`, `npm run typecheck` | Static checks |
+| `npm run i18n:check` | Missing or different translations and hardcoded text |
 | `npm test` | Unit and integration tests; needs the database and storage from above |
 | `npm run build` | Production build of web and worker |
 | `npm run check:queue` | Sends one job through the queue and waits for the running worker |

@@ -25,6 +25,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run i18n:check
       - run: cp .env.example .env
       - name: Start an empty database and storage
         run: docker compose up -d --wait postgres storage

@@ -10,6 +10,8 @@ const production = {
   S3_BUCKET: "files",
   S3_ACCESS_KEY_ID: "key-id",
   S3_SECRET_ACCESS_KEY: "key-secret",
+  IP_HASH_SECRET: "0123456789abcdef0123456789abcdef",
+  TRUSTED_IP_HEADER: "cf-connecting-ip",
 };
 
 describe("parseEnv", () => {
@@ -17,7 +19,7 @@ describe("parseEnv", () => {
     expect(parseEnv(production)).toMatchObject({ APP_ENV: "production", S3_CREATE_BUCKET: false, WORKER_HEALTH_PORT: 3001 });
   });
 
-  it.each(["APP_ORIGIN", "DATABASE_URL", "S3_ENDPOINT", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"])("rejects a missing or empty %s", (key) => {
+  it.each(["APP_ORIGIN", "DATABASE_URL", "S3_ENDPOINT", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY", "IP_HASH_SECRET", "TRUSTED_IP_HEADER"])("rejects a missing or empty %s", (key) => {
     expect(() => parseEnv({ ...production, [key]: undefined })).toThrow(key);
     expect(() => parseEnv({ ...production, [key]: "" })).toThrow(key);
   });

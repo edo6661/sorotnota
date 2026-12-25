@@ -14,11 +14,17 @@ const schema = z
     S3_ACCESS_KEY_ID: z.string().min(1),
     S3_SECRET_ACCESS_KEY: z.string().min(1),
     S3_CREATE_BUCKET: z.stringbool().default(false),
+    // keys the hashed client address; rotating it only resets the per-address counters
+    IP_HASH_SECRET: z.string().min(32),
+    // set by the trusted proxy; without it every client shares one bucket
+    TRUSTED_IP_HEADER: z.string().min(1).optional(),
+    RATE_LIMIT_WORKSPACES_PER_HOUR: z.coerce.number().int().min(1).default(20),
     WORKER_HEALTH_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   })
   .superRefine((env, ctx) => {
     if (env.APP_ENV !== "production") return;
     if (!env.APP_ORIGIN.startsWith("https://")) ctx.addIssue({ code: "custom", path: ["APP_ORIGIN"], message: "must use https in production" });
+    if (!env.TRUSTED_IP_HEADER) ctx.addIssue({ code: "custom", path: ["TRUSTED_IP_HEADER"], message: "is required in production" });
     for (const [key, value] of Object.entries(env)) {
       if (typeof value === "string" && value.includes(LOCAL_ONLY)) ctx.addIssue({ code: "custom", path: [key], message: "uses a local-only value" });
     }

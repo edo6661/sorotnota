@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 const config: NextConfig = {
   output: "standalone",
@@ -10,4 +11,4 @@ const config: NextConfig = {
   serverExternalPackages: ["pg", "pg-boss"],
 };
 
-export default config;
+export default createNextIntlPlugin("./src/i18n/request.ts")(config);

@@ -1,0 +1,57 @@
+{
+  "app": {
+    "name": "SorotNota",
+    "description": "Turn invoices and receipts into checked, export-ready data."
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "mainNavigation": "Main",
+    "inbox": "Inbox",
+    "accuracy": "Accuracy",
+    "language": "Language",
+    "languageName": { "en": "English", "id": "Bahasa Indonesia" },
+    "switchTheme": "Switch between light and dark"
+  },
+  "common": { "dismiss": "Dismiss" },
+  "landing": {
+    "headline": "See where every value on an invoice came from.",
+    "intro": "SorotNota reads an invoice or receipt, points each value back to the words on the document, and flags what does not add up. You check it, correct it, and export it.",
+    "openInbox": "Open the inbox"
+  },
+  "inbox": { "title": "Inbox", "empty": "No documents yet" },
+  "accuracy": {
+    "title": "Accuracy",
+    "notMeasured": "Not measured yet",
+    "notMeasuredDetail": "This page will show results from a test set of documents, including the failures. There are no numbers until that test has run."
+  },
+  "notFound": {
+    "title": "Not found",
+    "detail": "This document does not exist or was deleted at the daily reset.",
+    "backToInbox": "Back to inbox"
+  },
+  "errorPage": { "title": "This page could not be shown", "detail": "Something failed on our side. Your documents are not affected.", "retry": "Try again" },
+  "errors": {
+    "NETWORK_ERROR": "No connection to the server. Check your network and try again.",
+    "BAD_REQUEST": "The request was not understood. Reload the page and try again.",
+    "WORKSPACE_REQUIRED": "Your workspace was cleared. Workspaces are deleted daily at 03:00 WIB. Try again to start a new one.",
+    "ORIGIN_NOT_ALLOWED": "This request came from another site and was blocked.",
+    "NOT_FOUND": "This document does not exist or was deleted at the daily reset.",
+    "REVISION_CONFLICT": "This document changed in another tab.",
+    "INVALID_STATUS": "The status of this document has changed, so this action is no longer possible.",
+    "WARNINGS_NOT_CONFIRMED": "There are new warnings to check before you approve.",
+    "NOT_APPROVED": "Only approved documents can be exported.",
+    "FILE_TOO_LARGE": "This file is larger than 10 MB.",
+    "VALIDATION_FAILED": "This value is not valid.",
+    "UNSUPPORTED_FILE_TYPE": "Only PDF, JPG, and PNG files are supported.",
+    "TOO_MANY_PAGES": "This file has more than 5 pages.",
+    "FILE_ENCRYPTED": "This PDF is protected by a password.",
+    "FILE_CORRUPT": "This file is damaged and could not be opened.",
+    "REQUIRED_FIELDS_MISSING": "Some required fields are still empty.",
+    "NOTHING_TO_EXPORT": "There are no approved documents to export yet.",
+    "QUOTA_EXCEEDED": "The daily upload limit was reached.",
+    "RATE_LIMITED": "Too many requests. Wait a moment and try again.",
+    "INTERNAL_ERROR": "Something failed on our side. Try again.",
+    "AI_UNAVAILABLE": "Reading new documents is switched off right now. Samples still work.",
+    "SERVICE_UNAVAILABLE": "The service is not available right now. Try again in a moment."
+  }
+}

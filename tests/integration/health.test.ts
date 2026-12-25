@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 async function callHealth(databaseUrl: string) {
-  for (const [key, value] of Object.entries({ ...TEST_S3, APP_ENV: "local", APP_ORIGIN: "http://localhost:3040", DATABASE_URL: databaseUrl })) vi.stubEnv(key, value);
+  for (const [key, value] of Object.entries({ ...TEST_S3, APP_ENV: "local", APP_ORIGIN: "http://localhost:3040", DATABASE_URL: databaseUrl, IP_HASH_SECRET: "x".repeat(32) })) vi.stubEnv(key, value);
   const { GET } = await import("@/app/api/v1/health/route");
   const { getPool } = await import("@/server/db/client");
   const response = await GET();
