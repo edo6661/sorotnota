@@ -14,6 +14,10 @@ it("puts, gets, and deletes an object", async () => {
   expect(stored?.size).toBe(bytes.byteLength);
   expect(new Uint8Array(await new Response(stored?.body).arrayBuffer())).toEqual(bytes);
 
+  const listed = (await Array.fromAsync(storage.list("uploads/"))).flat().find((object) => object.key === key);
+  expect(Math.abs(Date.now() - listed!.modifiedAt.getTime())).toBeLessThan(60_000);
+  expect((await Array.fromAsync(storage.list("nothing/"))).flat()).toEqual([]);
+
   await storage.delete(key);
   expect(await storage.get(key)).toBeNull();
   await expect(storage.delete(key)).resolves.toBeUndefined();

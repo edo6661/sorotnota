@@ -3,10 +3,13 @@ import { createDatabase, createPool, isDatabaseUp, type Database } from "@/serve
 import { log } from "@/server/log";
 import { createBoss } from "@/server/queue/boss";
 import type { ProcessDocumentJob } from "@/server/queue/process-document";
-import { FILE_CLEANUP, PROCESS_DOCUMENT, PROCESS_DOCUMENT_FAILED, SYSTEM_CHECK } from "@/server/queue/queues";
+import { DAILY_RESET, DAILY_RESET_FAILED, FILE_CLEANUP, PROCESS_DOCUMENT, PROCESS_DOCUMENT_FAILED, SYSTEM_CHECK } from "@/server/queue/queues";
 import { deletePendingFiles } from "@/server/repository/file-deletions";
 import { failAttempt } from "@/server/repository/processing";
+import { RESET_HOUR } from "@/server/domain/workspace";
 import type { ObjectStorage } from "@/server/storage/object-storage";
+import { runDailyReset } from "@/server/usecase/daily-reset";
+import { TIME_ZONE } from "@/shared/time";
 import { processDocument, type DocumentReader } from "./process-document";
 
 const SHUTDOWN_TIMEOUT_MS = 30_000;
@@ -33,6 +36,11 @@ export async function startWorker(options: WorkerOptions): Promise<WorkerRuntime
     }));
     await boss.work(FILE_CLEANUP, { pollingIntervalSeconds: 5 }, single(() => deletePendingFiles(db, options.storage)));
     await boss.schedule(FILE_CLEANUP, "* * * * *");
+    await boss.work(DAILY_RESET_FAILED, { pollingIntervalSeconds: 5 }, single(async () => log.error("daily reset gave up, expired workspaces may remain", null)));
+    await boss.work(DAILY_RESET, { pollingIntervalSeconds: 5 }, single((_job: object, signal) => runDailyReset(db, options.storage, { signal })));
+    await boss.schedule(DAILY_RESET, `0 ${RESET_HOUR} * * *`, {}, { tz: TIME_ZONE });
+    // catches up when no worker ran at the scheduled time
+    await boss.send(DAILY_RESET, {});
   } catch (error) {
     // the caller retries with a new runtime, so leave nothing of this one behind
     await boss.stop({ graceful: false, close: false }).catch(() => undefined);

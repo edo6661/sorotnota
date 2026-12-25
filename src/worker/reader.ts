@@ -23,6 +23,8 @@ export function createReader({ db, storage, ocr, provider, quota, delays }: Depe
   async function readSample(document: ClaimedDocument): Promise<FinishedRun> {
     const [sample] = await db.select().from(samples).where(eq(samples.key, document.sampleKey ?? ""));
     if (!sample) throw new Error("the sample is missing");
+    // a new release changed the sample, and its words no longer fit the file this guest opened
+    if (sample.sha256 !== document.sha256) throw new DocumentFailure("PROCESSING_ERROR");
     const { pages, result, model, promptVersion, wordSource } = sample;
     return { pages, result, model, promptVersion, wordSource, inputTokens: 0, outputTokens: 0, durationMs: 0 };
   }

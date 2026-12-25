@@ -19,6 +19,9 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "npm run build:node && node --env-file-if-exists=.env dist/setup.mjs",
+    "demo:reset": "npm run build:node && node --env-file-if-exists=.env dist/demo-reset.mjs",
+    "samples:render": "node scripts/documents/render-samples.mjs",
+    "samples:extract": "node scripts/build-node.mjs extract-samples && node --env-file-if-exists=.env dist/extract-samples.mjs",
     "check:queue": "npm run build:node && node --env-file-if-exists=.env dist/check-queue.mjs"
   },
   "dependencies": {
@@ -53,6 +56,7 @@
     "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
+    "playwright": "1.66.1",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

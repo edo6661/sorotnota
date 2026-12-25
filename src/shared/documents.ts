@@ -49,6 +49,8 @@ export type DocumentPage = { pageNumber: number; width: number; height: number; 
 
 export type DocumentEvent = { id: string; type: EventType; revision: number; details: Record<string, unknown>; createdAt: string };
 
+export type SampleItem = { key: string; documentType: DocumentType; currency: Currency; hasIssues: boolean; originalFilename: string; mimeType: MimeType; byteSize: number; pageCount: number };
+
 export type UploadResult = { document: DocumentListItem; existing: boolean };
 
 export type Quota = { used: number; limit: number; uploadsAvailable: boolean; resetsAt: string };

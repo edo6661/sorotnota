@@ -77,7 +77,7 @@ describe("running worker", () => {
   beforeAll(async () => {
     boss = createBoss(test.pool, "sender");
     await boss.start();
-    worker = await startWorker({ databaseUrl: test.url, read: () => read, storage: { put: vi.fn(), get: vi.fn(), delete: vi.fn() } });
+    worker = await startWorker({ databaseUrl: test.url, read: () => read, storage: { put: vi.fn(), get: vi.fn(), delete: vi.fn(), list: async function* () {} } });
   });
   afterAll(async () => {
     await worker.stop();

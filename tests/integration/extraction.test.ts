@@ -197,7 +197,7 @@ it("opens a sample from its stored result without AI or quota", async () => {
   const key = `sample-${randomUUID().slice(0, 8)}`;
   const vendor = { raw: "Toko", value: "Toko", wordIds: [0], grounded: true, candidates: [] };
   await test.db.insert(samples).values({ key, documentType: "RECEIPT", currency: "IDR", originalFilename: "a.png", mimeType: "image/png", byteSize: 1, pageCount: 1, sha256: "a".repeat(64), storageKey: `samples/${key}`, position: 1, pages: [page], result: { documentType: "RECEIPT", fields: { vendor }, lineItems: [] }, model: "stored-model", promptVersion: "p1", wordSource: "OCR" });
-  const document = await insertDocumentRow(test.db, { source: "SAMPLE", sampleKey: key, storageKey: `samples/${key}` });
+  const document = await insertDocumentRow(test.db, { source: "SAMPLE", sampleKey: key, sha256: "a".repeat(64), storageKey: `samples/${key}` });
   const extract = vi.fn(answer(VALID));
   await run(document, extract);
   expect(extract).not.toHaveBeenCalled();

@@ -51,7 +51,7 @@ it("commits the row and its job together, and the worker returns a result", asyn
   });
   expect(await test.db.select().from(workspaces).where(eq(workspaces.tokenHash, hash))).toHaveLength(1);
 
-  worker = await startWorker({ databaseUrl: test.url, read: vi.fn(), storage: { put: vi.fn(), get: vi.fn(), delete: vi.fn() } });
+  worker = await startWorker({ databaseUrl: test.url, read: vi.fn(), storage: { put: vi.fn(), get: vi.fn(), delete: vi.fn(), list: async function* () {} } });
   expect(await worker.isReady()).toBe(true);
   await expect(waitForSystemCheck(boss, id, 15_000)).resolves.toEqual({ nonce: "committed", handled: true });
 });

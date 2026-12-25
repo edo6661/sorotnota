@@ -26,6 +26,7 @@ COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/drizzle ./drizzle
+COPY --from=build /app/samples ./samples
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

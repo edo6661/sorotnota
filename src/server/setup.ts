@@ -1,11 +1,12 @@
 import { getEnv } from "./config/env";
-import { createPool } from "./db/client";
+import { createDatabase, createPool } from "./db/client";
 import { runMigrations } from "./db/migrate";
 import { log } from "./log";
 import { setupQueues } from "./queue/boss";
-import { ensureBucket } from "./storage/s3";
+import { createS3Storage, ensureBucket } from "./storage/s3";
+import { seedSamples } from "./usecase/seed-samples";
 
-// runs once before web and worker start: schema, queues, and the local bucket
+// runs once before web and worker start: schema, queues, the local bucket, and the samples
 async function main() {
   const env = getEnv();
   const pool = createPool(env.DATABASE_URL, 2);
@@ -13,7 +14,8 @@ async function main() {
     await runMigrations(pool);
     await setupQueues(pool);
     if (env.S3_CREATE_BUCKET) await ensureBucket(env);
-    log.info("setup complete");
+    const samples = await seedSamples(createDatabase(pool), createS3Storage(env));
+    log.info("setup complete", { samples });
   } finally {
     await pool.end();
   }

@@ -5,6 +5,8 @@ export const SYSTEM_CHECK = "system-check";
 export const PROCESS_DOCUMENT = "process-document";
 export const PROCESS_DOCUMENT_FAILED = "process-document-failed";
 export const FILE_CLEANUP = "file-cleanup";
+export const DAILY_RESET = "daily-reset";
+export const DAILY_RESET_FAILED = "daily-reset-failed";
 
 const HOUR = 3_600;
 
@@ -16,4 +18,6 @@ export const QUEUES: Queue[] = [
   // five OCR pages and three AI calls fit into this time
   { name: PROCESS_DOCUMENT, retryLimit: 2, retryDelay: 5, retryBackoff: true, expireInSeconds: 600, deleteAfterSeconds: 24 * HOUR, deadLetter: PROCESS_DOCUMENT_FAILED },
   { name: FILE_CLEANUP, policy: "singleton", retryLimit: 0, expireInSeconds: 120, retentionSeconds: HOUR, deleteAfterSeconds: HOUR },
+  { name: DAILY_RESET_FAILED, retryLimit: 0, expireInSeconds: 60, deleteAfterSeconds: 24 * HOUR },
+  { name: DAILY_RESET, policy: "singleton", retryLimit: 5, retryDelay: 60, retryBackoff: true, retryDelayMax: 900, expireInSeconds: 900, deleteAfterSeconds: 24 * HOUR, deadLetter: DAILY_RESET_FAILED },
 ];

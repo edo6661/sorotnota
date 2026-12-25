@@ -1,8 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { DrizzleQueryError } from "drizzle-orm";
-import pg from "pg";
 import type { PgBoss } from "pg-boss";
 import type { Database } from "@/server/db/client";
+import { FOREIGN_KEY_VIOLATION, postgresError } from "@/server/db/errors";
 import { inspectFile } from "@/server/files/inspect";
 import { AppError } from "@/server/http/app-error";
 import { log } from "@/server/log";
@@ -14,15 +13,8 @@ import type { ObjectStorage } from "@/server/storage/object-storage";
 type Dependencies = { db: Database; boss: PgBoss; storage: ObjectStorage; quota: QuotaLimits; aiEnabled: boolean };
 type Upload = { workspaceId: string; ipKey: string; bytes: Uint8Array; filename: string };
 
-const FOREIGN_KEY_VIOLATION = "23503";
-
 export function aiUnavailable(): AppError {
   return new AppError("AI_UNAVAILABLE", "Reading new documents is switched off.");
-}
-
-function postgresError(error: unknown): pg.DatabaseError | null {
-  const cause = error instanceof DrizzleQueryError ? error.cause : error;
-  return cause instanceof pg.DatabaseError ? cause : null;
 }
 
 export async function uploadDocument({ db, boss, storage, quota, aiEnabled }: Dependencies, upload: Upload): Promise<{ document: DocumentRow; existing: boolean }> {

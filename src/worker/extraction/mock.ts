@@ -16,17 +16,19 @@ const LABELS = {
 } as const;
 
 type Line = Word[];
+const middleOf = (word: Word) => word.y + word.h / 2;
 
 function linesOf(pages: WordPage[]): Line[] {
   return pages.flatMap(({ words }) => {
     const lines: Line[] = [];
-    for (const word of [...words].sort((a, b) => a.y + a.h / 2 - (b.y + b.h / 2))) {
-      const middle = word.y + word.h / 2;
-      const line = lines.at(-1);
-      if (line && middle < line[0]!.y + line[0]!.h) line.push(word);
+    // from left to right each word joins the line that ends closest to its height, so a tilted photo still reads in rows
+    for (const word of [...words].sort((a, b) => a.x - b.x)) {
+      const distance = (line: Line) => Math.abs(middleOf(line.at(-1)!) - middleOf(word));
+      const closest = lines.reduce<Line | null>((best, line) => (best && distance(best) <= distance(line) ? best : line), null);
+      if (closest && distance(closest) < 0.8 * Math.max(word.h, closest.at(-1)!.h)) closest.push(word);
       else lines.push([word]);
     }
-    return lines.map((line) => line.sort((a, b) => a.x - b.x));
+    return lines.sort((a, b) => middleOf(a[0]!) - middleOf(b[0]!));
   });
 }
 
@@ -44,15 +46,18 @@ function lastAmount(line: Line): { words: Word[]; minor: number } | null {
   return minor === null ? null : { words, minor };
 }
 
-function readItem(line: Line): AiExtraction["lineItems"][number] | null {
+// receipts print the name on the line above "2 x 9.000 18.000"
+function readItem(line: Line, above: Line | undefined): AiExtraction["lineItems"][number] | null {
   const total = lastAmount(line);
   if (!total) return null;
   let rest = line.slice(0, -total.words.length);
   const price = lastAmount(rest);
   if (price) rest = rest.slice(0, -price.words.length);
+  if (price && /^x$/i.test(rest.at(-1)?.text ?? "")) rest = rest.slice(0, -1);
   const quantity = price ? rest.at(-1) : undefined;
   const count = quantity ? normalizeQuantity(quantity.text.replace(/x$/i, "")) : null;
   if (count !== null) rest = rest.slice(0, -1);
+  if (count !== null && rest.length === 0 && above && !lastAmount(above)) rest = above;
   if (!/\p{L}{2}/u.test(textOf(rest))) return null;
   return { description: field(textOf(rest), rest), quantity: count === null ? NONE : field(count, [quantity!]), unitPrice: price ? field(decimal(price.minor), price.words) : NONE, lineTotal: field(decimal(total.minor), total.words) };
 }
@@ -83,14 +88,15 @@ export function readWithRules(pages: WordPage[]): AiExtraction {
     }
     return [];
   });
-  const number = all.find((word) => /\d/.test(word.text) && /^[A-Z]{2,}[-/][\w/-]*\d$/i.test(word.text));
+  const number = all.find((word) => /\d/.test(word.text) && /^[A-Z]+[-/][\w/-]*\d$/i.test(word.text));
   const sign = all.find((word) => /^-?(rp|idr|\$|usd)/i.test(word.text));
   const known = Object.keys(amounts).length > 0;
   if (!known) return { documentType: "OTHER", vendor: NONE, documentNumber: NONE, issueDate: NONE, dueDate: NONE, currency: { value: null, wordIds: [] }, subtotal: NONE, discount: NONE, tax: NONE, serviceCharge: NONE, total: NONE, taxIncluded: null, lineItems: [] };
   const text = textOf(all);
+  const vendor = (lines[0] ?? []).filter((word) => !/^(invoice|faktur)$/i.test(word.text));
   return {
     documentType: /invoice|faktur/i.test(text) ? "INVOICE" : "RECEIPT",
-    vendor: lines[0] ? field(textOf(lines[0]), lines[0]) : NONE,
+    vendor: vendor.length > 0 ? field(textOf(vendor), vendor) : NONE,
     documentNumber: number ? field(number.text, [number]) : NONE,
     issueDate: dated.find((entry) => !entry.due)?.field ?? NONE,
     dueDate: dated.find((entry) => entry.due)?.field ?? NONE,
@@ -101,7 +107,7 @@ export function readWithRules(pages: WordPage[]): AiExtraction {
     serviceCharge: amounts.serviceCharge ?? NONE,
     total: amounts.total ?? NONE,
     taxIncluded: /termasuk (ppn|pajak)|tax included|incl/i.test(text),
-    lineItems: lines.slice(1, firstSummary).flatMap((line) => (parseDates(textOf(line)).length > 0 ? [] : (readItem(line) ?? []))),
+    lineItems: lines.slice(1, firstSummary).flatMap((line, index) => (parseDates(textOf(line)).length > 0 ? [] : (readItem(line, lines[index]) ?? []))),
   };
 }
 
