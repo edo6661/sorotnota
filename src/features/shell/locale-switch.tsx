@@ -30,7 +30,7 @@ export function LocaleSwitch() {
           }}
           className={cn(
             "type-label h-8 rounded-control px-2 pointer-coarse:h-11 pointer-coarse:px-3",
-            locale === active ? "text-ink underline decoration-2" : "text-muted hover:text-ink",
+            locale === active ? "text-ink underline decoration-2 max-sm:hidden" : "text-muted hover:text-ink",
           )}
         >
           {locale.toUpperCase()}

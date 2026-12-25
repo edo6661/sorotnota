@@ -9,16 +9,59 @@
     "inbox": "Kotak masuk",
     "accuracy": "Akurasi",
     "language": "Bahasa",
-    "languageName": { "en": "English", "id": "Bahasa Indonesia" },
-    "switchTheme": "Ganti tampilan terang atau gelap"
+    "languageName": {
+      "en": "English",
+      "id": "Bahasa Indonesia"
+    },
+    "switchTheme": "Ganti tampilan terang atau gelap",
+    "upload": "Unggah"
   },
-  "common": { "dismiss": "Tutup" },
+  "common": {
+    "dismiss": "Tutup"
+  },
   "landing": {
     "headline": "Lihat dari mana setiap nilai di invoice berasal.",
     "intro": "SorotNota membaca invoice atau struk, menunjukkan kata sumber setiap nilai di dokumennya, dan menandai angka yang tidak cocok. Anda memeriksa, mengoreksi, lalu mengekspornya.",
     "openInbox": "Buka kotak masuk"
   },
-  "inbox": { "title": "Kotak masuk", "empty": "Belum ada dokumen" },
+  "inbox": {
+    "title": "Kotak masuk",
+    "documentCount": "{count, plural, other {# dokumen}}",
+    "upload": "Unggah",
+    "emptyLead": "Belum ada dokumen. Unggah invoice atau struk untuk memulai.",
+    "filter": "Saring menurut status",
+    "all": "Semua",
+    "columns": {
+      "document": "Dokumen",
+      "vendor": "Vendor",
+      "date": "Tanggal",
+      "total": "Total",
+      "flags": "Tanda",
+      "status": "Status",
+      "actions": "Tindakan"
+    },
+    "requiredCount": "{count} wajib",
+    "checkCount": "{count} perlu diperiksa",
+    "noValue": "Tidak ada nilai",
+    "sample": "Contoh",
+    "rowActions": "Tindakan untuk {name}",
+    "open": "Buka",
+    "retrySample": "Baca ulang",
+    "retryUpload": "Baca ulang (memakai 1 unggahan)",
+    "delete": "Hapus",
+    "loading": "Memuat dokumen",
+    "retryFailed": "Dokumen tidak masuk antrean lagi.",
+    "tryAgain": "Coba lagi",
+    "emptyFilter": "Tidak ada dokumen dengan status {status}",
+    "emptyPage": "Tidak ada dokumen lagi di sini",
+    "showAll": "Tampilkan semua",
+    "pages": "Halaman",
+    "firstPage": "Kembali ke terbaru",
+    "nextPage": "Dokumen lebih lama",
+    "dropHere": "Lepaskan file untuk menambahkannya",
+    "toastReady": "{name} siap ditinjau.",
+    "toastFailed": "{name} tidak bisa dibaca."
+  },
   "accuracy": {
     "title": "Akurasi",
     "notMeasured": "Belum diukur",
@@ -29,7 +72,11 @@
     "detail": "Dokumen ini tidak ada atau sudah dihapus saat reset harian.",
     "backToInbox": "Kembali ke kotak masuk"
   },
-  "errorPage": { "title": "Halaman ini tidak bisa ditampilkan", "detail": "Ada yang gagal di sisi kami. Dokumen Anda tidak terpengaruh.", "retry": "Coba lagi" },
+  "errorPage": {
+    "title": "Halaman ini tidak bisa ditampilkan",
+    "detail": "Ada yang gagal di sisi kami. Dokumen Anda tidak terpengaruh.",
+    "retry": "Coba lagi"
+  },
   "errors": {
     "NETWORK_ERROR": "Tidak ada koneksi ke server. Periksa jaringan Anda lalu coba lagi.",
     "BAD_REQUEST": "Permintaan tidak dapat dipahami. Muat ulang halaman lalu coba lagi.",
@@ -52,6 +99,73 @@
     "RATE_LIMITED": "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
     "INTERNAL_ERROR": "Ada yang gagal di sisi kami. Coba lagi.",
     "AI_UNAVAILABLE": "Pembacaan dokumen baru sedang dimatikan. Dokumen contoh tetap bisa dipakai.",
-    "SERVICE_UNAVAILABLE": "Layanan sedang tidak tersedia. Coba lagi sebentar lagi."
+    "SERVICE_UNAVAILABLE": "Layanan sedang tidak tersedia. Coba lagi sebentar lagi.",
+    "rateLimitedFor": "Terlalu banyak permintaan. Coba lagi dalam {seconds} detik.",
+    "quotaScope": {
+      "WORKSPACE": "Jatah unggahan ruang kerja Anda hari ini sudah habis. Unggahan tersedia lagi pukul {time} WIB.",
+      "IP": "Jatah unggahan jaringan Anda hari ini sudah habis. Unggahan tersedia lagi pukul {time} WIB.",
+      "TOTAL": "Jatah unggahan seluruh demo hari ini sudah habis. Unggahan tersedia lagi pukul {time} WIB."
+    }
+  },
+  "status": {
+    "QUEUED": "Antre",
+    "PROCESSING": "Dibaca",
+    "NEEDS_REVIEW": "Perlu ditinjau",
+    "APPROVED": "Disetujui",
+    "REJECTED": "Ditolak",
+    "FAILED": "Gagal"
+  },
+  "upload": {
+    "title": "Unggah invoice atau struk",
+    "close": "Tutup unggahan",
+    "choose": "Pilih file",
+    "limits": "PDF, JPG, atau PNG. Maksimal 10 MB dan 5 halaman per file.",
+    "startStaged": "{count, plural, other {Unggah # file}}",
+    "unavailable": "Unggahan sedang tidak tersedia. Dokumen yang sudah ada tetap bisa dipakai.",
+    "left": "Sisa {count} dari {limit} unggahan hari ini",
+    "privacyTitle": "Jangan unggah dokumen rahasia",
+    "privacy": "Ini demo publik. Kata-kata di dokumen Anda dikirim ke Google Gemini untuk dibaca, dan filenya disimpan secara privat di Cloudflare R2. Semuanya dihapus setiap hari pukul 03.00 WIB.",
+    "files": "File",
+    "clear": "Bersihkan daftar",
+    "open": "Buka",
+    "retry": "Coba lagi",
+    "state": {
+      "staged": "Belum dikirim",
+      "waiting": "Menunggu",
+      "uploading": "Mengunggah",
+      "done": "Terunggah",
+      "existing": "Sudah ada di kotak masuk",
+      "failed": "Gagal"
+    }
+  },
+  "deleteDialog": {
+    "title": "Hapus {name}?",
+    "detail": "File dan semua datanya akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+    "cancel": "Batal",
+    "confirm": "Hapus dokumen"
+  },
+  "document": {
+    "title": "Dokumen",
+    "inbox": "Kotak masuk",
+    "backToInbox": "Kembali ke kotak masuk",
+    "notFound": "Tidak ditemukan",
+    "sample": "Contoh, hasil tersimpan",
+    "tryAgain": "Coba lagi",
+    "reading": "Dokumen sedang dibaca. Halaman ini memperbarui diri sendiri."
+  },
+  "failure": {
+    "title": "Dokumen ini tidak bisa diproses",
+    "retrySample": "Baca ulang",
+    "retryUpload": "Baca ulang (memakai 1 unggahan hari ini)",
+    "uploadAnother": "Unggah dokumen lain",
+    "uploadShorter": "Unggah dokumen yang lebih pendek",
+    "reason": {
+      "UNSUPPORTED_DOCUMENT": "Ini bukan invoice atau struk.",
+      "UNREADABLE_DOCUMENT": "Teksnya tidak bisa dibaca. Foto yang lebih tajam dan lurus biasanya membantu.",
+      "TOO_MUCH_CONTENT": "Teks atau baris di dokumen ini terlalu banyak untuk diproses.",
+      "AI_UNAVAILABLE": "Layanan AI tidak merespons.",
+      "QUOTA_EXCEEDED": "Batas harian tercapai saat dokumen dibaca. Batas ini kembali penuh pada tengah malam WIB.",
+      "PROCESSING_ERROR": "Ada yang gagal di sisi kami."
+    }
   }
 }

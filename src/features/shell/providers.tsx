@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { ToastProvider } from "@/components/ui/toast";
+import { UploadProvider } from "@/features/documents/upload-context";
 import { onWorkspaceRenewed } from "@/features/workspace/workspace-client";
 import { ApiError } from "@/lib/api-client";
 
@@ -22,7 +23,9 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => onWorkspaceRenewed(() => void client.resetQueries()), [client]);
   return (
     <QueryClientProvider client={client}>
-      <ToastProvider>{children}</ToastProvider>
+      <ToastProvider>
+        <UploadProvider>{children}</UploadProvider>
+      </ToastProvider>
     </QueryClientProvider>
   );
 }

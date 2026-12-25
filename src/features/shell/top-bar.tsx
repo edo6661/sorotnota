@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { LocaleSwitch } from "./locale-switch";
 import { NavLink } from "./nav-link";
 import { ThemeToggle } from "./theme-toggle";
+import { UploadLink } from "./upload-link";
 
 export async function TopBar() {
   const t = await getTranslations();
@@ -18,6 +19,7 @@ export async function TopBar() {
       <div className="ml-auto flex items-center sm:gap-1">
         <LocaleSwitch />
         <ThemeToggle />
+        <UploadLink />
       </div>
     </header>
   );

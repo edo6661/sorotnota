@@ -9,16 +9,59 @@
     "inbox": "Inbox",
     "accuracy": "Accuracy",
     "language": "Language",
-    "languageName": { "en": "English", "id": "Bahasa Indonesia" },
-    "switchTheme": "Switch between light and dark"
+    "languageName": {
+      "en": "English",
+      "id": "Bahasa Indonesia"
+    },
+    "switchTheme": "Switch between light and dark",
+    "upload": "Upload"
   },
-  "common": { "dismiss": "Dismiss" },
+  "common": {
+    "dismiss": "Dismiss"
+  },
   "landing": {
     "headline": "See where every value on an invoice came from.",
     "intro": "SorotNota reads an invoice or receipt, points each value back to the words on the document, and flags what does not add up. You check it, correct it, and export it.",
     "openInbox": "Open the inbox"
   },
-  "inbox": { "title": "Inbox", "empty": "No documents yet" },
+  "inbox": {
+    "title": "Inbox",
+    "documentCount": "{count, plural, one {# document} other {# documents}}",
+    "upload": "Upload",
+    "emptyLead": "No documents yet. Upload an invoice or receipt to start.",
+    "filter": "Filter by status",
+    "all": "All",
+    "columns": {
+      "document": "Document",
+      "vendor": "Vendor",
+      "date": "Date",
+      "total": "Total",
+      "flags": "Flags",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "requiredCount": "{count} required",
+    "checkCount": "{count} to check",
+    "noValue": "No value",
+    "sample": "Sample",
+    "rowActions": "Actions for {name}",
+    "open": "Open",
+    "retrySample": "Read again",
+    "retryUpload": "Read again (uses 1 upload)",
+    "delete": "Delete",
+    "loading": "Loading documents",
+    "retryFailed": "The document was not queued again.",
+    "tryAgain": "Try again",
+    "emptyFilter": "No {status} documents",
+    "emptyPage": "There are no more documents here",
+    "showAll": "Show all",
+    "pages": "Pages",
+    "firstPage": "Back to newest",
+    "nextPage": "Older documents",
+    "dropHere": "Drop files to add them",
+    "toastReady": "{name} is ready to review.",
+    "toastFailed": "{name} could not be read."
+  },
   "accuracy": {
     "title": "Accuracy",
     "notMeasured": "Not measured yet",
@@ -29,7 +72,11 @@
     "detail": "This document does not exist or was deleted at the daily reset.",
     "backToInbox": "Back to inbox"
   },
-  "errorPage": { "title": "This page could not be shown", "detail": "Something failed on our side. Your documents are not affected.", "retry": "Try again" },
+  "errorPage": {
+    "title": "This page could not be shown",
+    "detail": "Something failed on our side. Your documents are not affected.",
+    "retry": "Try again"
+  },
   "errors": {
     "NETWORK_ERROR": "No connection to the server. Check your network and try again.",
     "BAD_REQUEST": "The request was not understood. Reload the page and try again.",
@@ -52,6 +99,73 @@
     "RATE_LIMITED": "Too many requests. Wait a moment and try again.",
     "INTERNAL_ERROR": "Something failed on our side. Try again.",
     "AI_UNAVAILABLE": "Reading new documents is switched off right now. Samples still work.",
-    "SERVICE_UNAVAILABLE": "The service is not available right now. Try again in a moment."
+    "SERVICE_UNAVAILABLE": "The service is not available right now. Try again in a moment.",
+    "rateLimitedFor": "Too many requests. Try again in {seconds} seconds.",
+    "quotaScope": {
+      "WORKSPACE": "Your workspace has used its uploads for today. Uploads return at {time} WIB.",
+      "IP": "Your network has used its uploads for today. Uploads return at {time} WIB.",
+      "TOTAL": "The whole demo has used its uploads for today. Uploads return at {time} WIB."
+    }
+  },
+  "status": {
+    "QUEUED": "Queued",
+    "PROCESSING": "Reading",
+    "NEEDS_REVIEW": "Needs review",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "FAILED": "Failed"
+  },
+  "upload": {
+    "title": "Upload invoices or receipts",
+    "close": "Close upload",
+    "choose": "Choose files",
+    "limits": "PDF, JPG, or PNG. Up to 10 MB and 5 pages each.",
+    "startStaged": "{count, plural, one {Upload # file} other {Upload # files}}",
+    "unavailable": "Uploads are not available right now. Your existing documents still work.",
+    "left": "{count} of {limit} uploads left today",
+    "privacyTitle": "Do not upload confidential documents",
+    "privacy": "This is a public demo. The words on your document are sent to Google Gemini to be read, and the file is stored privately on Cloudflare R2. Everything is deleted daily at 03:00 WIB.",
+    "files": "Files",
+    "clear": "Clear list",
+    "open": "Open",
+    "retry": "Try again",
+    "state": {
+      "staged": "Not sent yet",
+      "waiting": "Waiting",
+      "uploading": "Uploading",
+      "done": "Uploaded",
+      "existing": "Already in your inbox",
+      "failed": "Failed"
+    }
+  },
+  "deleteDialog": {
+    "title": "Delete {name}?",
+    "detail": "The file and all of its data are removed. This cannot be undone.",
+    "cancel": "Cancel",
+    "confirm": "Delete document"
+  },
+  "document": {
+    "title": "Document",
+    "inbox": "Inbox",
+    "backToInbox": "Back to inbox",
+    "notFound": "Not found",
+    "sample": "Sample, stored result",
+    "tryAgain": "Try again",
+    "reading": "Reading the document. This page updates itself."
+  },
+  "failure": {
+    "title": "This document could not be processed",
+    "retrySample": "Read again",
+    "retryUpload": "Read again (uses 1 of today's uploads)",
+    "uploadAnother": "Upload another document",
+    "uploadShorter": "Upload a shorter document",
+    "reason": {
+      "UNSUPPORTED_DOCUMENT": "This is not an invoice or receipt.",
+      "UNREADABLE_DOCUMENT": "The text could not be read. A sharper, straighter photo usually helps.",
+      "TOO_MUCH_CONTENT": "This document has too much text or too many lines to process.",
+      "AI_UNAVAILABLE": "The AI service did not respond.",
+      "QUOTA_EXCEEDED": "The daily limit was reached while reading. The limit resets at midnight WIB.",
+      "PROCESSING_ERROR": "Something failed on our side."
+    }
   }
 }
