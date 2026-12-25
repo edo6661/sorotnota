@@ -3,6 +3,7 @@
 !public
 !drizzle
 !samples
+!evaluation/results.json
 !scripts
 !messages
 !package.json
