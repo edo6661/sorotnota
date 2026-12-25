@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { DocumentView } from "@/features/documents/components/document-view";
+import { ReviewView } from "@/features/review/components/review-view";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("document"))("title") };
@@ -8,5 +8,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DocumentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <DocumentView id={id} />;
+  return <ReviewView id={id} />;
 }

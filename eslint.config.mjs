@@ -11,5 +11,5 @@ export default defineConfig([
       "no-restricted-imports": ["error", { patterns: [{ group: ["@/server/*", "@/worker/*", "**/server/*"], message: "Server code must not reach client bundles." }] }],
     },
   },
-  globalIgnores([".next/**", "dist/**", "next-env.d.ts", "coverage/**"]),
+  globalIgnores([".next/**", "dist/**", "public/pdfjs/**", "next-env.d.ts", "coverage/**"]),
 ]);

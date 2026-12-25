@@ -9,4 +9,5 @@
 !next.config.ts
 !postcss.config.mjs
 !tsconfig.json
+public/pdfjs
 **/.env*

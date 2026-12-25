@@ -167,5 +167,61 @@
       "QUOTA_EXCEEDED": "The daily limit was reached while reading. The limit resets at midnight WIB.",
       "PROCESSING_ERROR": "Something failed on our side."
     }
+  },
+  "review": {
+    "parts": "Parts of the review",
+    "document": "Document",
+    "data": "Data",
+    "backTo": "Back to {field}"
+  },
+  "viewer": {
+    "label": "Document",
+    "region": "Document page. Use plus and minus to zoom, R to rotate, and the arrow keys to move.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit",
+    "rotate": "Rotate",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "page": "Page {page} / {count}",
+    "pageImage": "Page {page} of the document",
+    "loadingPage": "Loading page {page}",
+    "failed": "The document could not be shown. The values are still here.",
+    "tryAgain": "Try again",
+    "chooseField": "Choose a value to see where it is on the document.",
+    "sourceFor": "Source for {field}: page {page}",
+    "noSource": "No source on the document for {field}",
+    "highlightsUnavailable": "Highlights are unavailable. The document can still be read.",
+    "loadingSource": "Looking up the source for {field}"
+  },
+  "source": {
+    "found": "Source found",
+    "notFound": "Source not found",
+    "notPrinted": "Not printed",
+    "edited": "Edited manually",
+    "inferred": "Inferred by AI"
+  },
+  "field": {
+    "vendor": "Vendor",
+    "documentNumber": "Document number",
+    "issueDate": "Issue date",
+    "dueDate": "Due date",
+    "currency": "Currency",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "tax": "Tax",
+    "serviceCharge": "Service charge",
+    "total": "Total",
+    "taxIncluded": "Tax included in prices",
+    "description": "Description",
+    "quantity": "Quantity",
+    "unitPrice": "Unit price",
+    "lineTotal": "Line total",
+    "lineItems": "Line items",
+    "inLine": "{field}, line {line}",
+    "empty": "No value",
+    "yes": "Yes",
+    "no": "No",
+    "showSource": "{field}: {value}"
   }
 }

@@ -8,9 +8,9 @@
     "node": ">=26 <27"
   },
   "scripts": {
-    "dev": "next dev --port 3040",
+    "dev": "node scripts/copy-pdfjs.mjs && next dev --port 3040",
     "dev:worker": "npm run build:node && node --env-file-if-exists=.env dist/worker.mjs",
-    "build": "next build && npm run build:node",
+    "build": "node scripts/copy-pdfjs.mjs && next build && npm run build:node",
     "build:node": "node scripts/build-node.mjs",
     "start:worker": "node dist/worker.mjs",
     "i18n:check": "node scripts/i18n-check.mjs",

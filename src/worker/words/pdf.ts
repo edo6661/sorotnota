@@ -1,3 +1,5 @@
+import { createRequire } from "node:module";
+import path from "node:path";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import type { RawPage, RawWord } from "./types";
 
@@ -23,7 +25,10 @@ const multiply = (m: Matrix, n: Matrix): Matrix => [
 
 export async function openPdf(bytes: Uint8Array): Promise<{ pdf: PDFDocumentProxy; close: () => Promise<void> }> {
   const { getDocument, VerbosityLevel } = await import("pdfjs-dist/legacy/build/pdf.mjs");
-  const task = getDocument({ data: bytes.slice(), verbosity: VerbosityLevel.ERRORS });
+  // scans often use JPEG 2000 or JBIG2, and some files expect the reader to bring the standard fonts
+  const assets = path.dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
+  const folder = (name: string) => `${path.join(assets, name)}/`;
+  const task = getDocument({ data: bytes.slice(), verbosity: VerbosityLevel.ERRORS, wasmUrl: folder("wasm"), standardFontDataUrl: folder("standard_fonts"), cMapUrl: folder("cmaps"), cMapPacked: true });
   return { pdf: await task.promise, close: () => task.destroy() };
 }
 

@@ -233,6 +233,20 @@
   }
 }
 
+@keyframes source-stroke {
+  from {
+    clip-path: inset(-4px 100% -4px -4px);
+  }
+  to {
+    clip-path: inset(-4px);
+  }
+}
+
+/* on each layer and not on their parent, which would stop the fill from blending with the page */
+.source-stroke {
+  animation: source-stroke 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 @keyframes skeleton-in {
   to {
     opacity: 1;

@@ -167,5 +167,61 @@
       "QUOTA_EXCEEDED": "Batas harian tercapai saat dokumen dibaca. Batas ini kembali penuh pada tengah malam WIB.",
       "PROCESSING_ERROR": "Ada yang gagal di sisi kami."
     }
+  },
+  "review": {
+    "parts": "Bagian peninjauan",
+    "document": "Dokumen",
+    "data": "Data",
+    "backTo": "Kembali ke {field}"
+  },
+  "viewer": {
+    "label": "Dokumen",
+    "region": "Halaman dokumen. Gunakan plus dan minus untuk zoom, R untuk memutar, dan tombol panah untuk menggeser.",
+    "zoomIn": "Perbesar",
+    "zoomOut": "Perkecil",
+    "fit": "Paskan",
+    "rotate": "Putar",
+    "previousPage": "Halaman sebelumnya",
+    "nextPage": "Halaman berikutnya",
+    "page": "Halaman {page} / {count}",
+    "pageImage": "Halaman {page} dari dokumen",
+    "loadingPage": "Memuat halaman {page}",
+    "failed": "Dokumen tidak bisa ditampilkan. Nilainya tetap ada di sini.",
+    "tryAgain": "Coba lagi",
+    "chooseField": "Pilih sebuah nilai untuk melihat letaknya di dokumen.",
+    "sourceFor": "Sumber {field}: halaman {page}",
+    "noSource": "Tidak ada sumber di dokumen untuk {field}",
+    "highlightsUnavailable": "Sorotan tidak tersedia. Dokumen tetap bisa dibaca.",
+    "loadingSource": "Mencari sumber {field}"
+  },
+  "source": {
+    "found": "Sumber ditemukan",
+    "notFound": "Sumber tidak ditemukan",
+    "notPrinted": "Tidak tercetak",
+    "edited": "Diubah manual",
+    "inferred": "Disimpulkan AI"
+  },
+  "field": {
+    "vendor": "Vendor",
+    "documentNumber": "Nomor dokumen",
+    "issueDate": "Tanggal terbit",
+    "dueDate": "Jatuh tempo",
+    "currency": "Mata uang",
+    "subtotal": "Subtotal",
+    "discount": "Diskon",
+    "tax": "Pajak",
+    "serviceCharge": "Biaya layanan",
+    "total": "Total",
+    "taxIncluded": "Harga termasuk pajak",
+    "description": "Deskripsi",
+    "quantity": "Jumlah",
+    "unitPrice": "Harga satuan",
+    "lineTotal": "Total baris",
+    "lineItems": "Baris barang",
+    "inLine": "{field}, baris {line}",
+    "empty": "Tidak ada nilai",
+    "yes": "Ya",
+    "no": "Tidak",
+    "showSource": "{field}: {value}"
   }
 }

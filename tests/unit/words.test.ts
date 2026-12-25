@@ -3,9 +3,9 @@ import { afterAll, describe, expect, it } from "vitest";
 import type { Word } from "@/shared/extraction";
 import { normalizePages } from "@/worker/words/normalize";
 import { createOcr } from "@/worker/words/ocr";
-import { isUsableText } from "@/worker/words/pdf";
+import { isUsableText, openPdf } from "@/worker/words/pdf";
 import { readWords } from "@/worker/words/read-words";
-import { drawText, makeScannedPdf } from "../support/drawings";
+import { drawText, makeJpeg2000Pdf, makeScannedPdf } from "../support/drawings";
 import { makeImage, makePdf } from "../support/files";
 
 const ocr = createOcr();
@@ -58,6 +58,17 @@ describe("text layer", () => {
     expect(isUsableText(words("total", 5))).toBe(true);
     expect(isUsableText(words("total", 4))).toBe(false);
     expect(isUsableText(words("\ue001\ue002", 20))).toBe(false);
+  });
+});
+
+describe("scan formats", () => {
+  it("draws a JPEG 2000 scan, which needs the decoder that ships with the library", async () => {
+    const { pdf, close } = await openPdf(makeJpeg2000Pdf());
+    const { renderPage } = await import("@/worker/words/render-page");
+    const { channels } = await sharp(await renderPage(await pdf.getPage(1))).stats();
+    await close();
+    // the scan is black; a missing decoder would leave a white page
+    expect(channels[0]!.mean).toBeLessThan(10);
   });
 });
 

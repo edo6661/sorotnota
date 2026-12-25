@@ -1,6 +1,7 @@
 node_modules/
 .next/
 dist/
+public/pdfjs/
 coverage/
 next-env.d.ts
 *.tsbuildinfo
