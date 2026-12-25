@@ -25,6 +25,8 @@ type Props = {
   // undefined while there are no values to show, null while no field is chosen
   source?: ActiveSource | null;
   picker?: WordPicker;
+  // why the last clicked word could not be used
+  refused?: string | null;
   regionRef: RefObject<HTMLDivElement | null>;
   className?: string;
 };
@@ -33,7 +35,7 @@ const PAN = 60;
 const CLICK_DISTANCE = 4;
 const percent = (value: number) => `${value / 100}%`;
 
-export function DocumentViewer({ fileUrl, mimeType, pageCount, pages, wordsFailed, source, picker, regionRef, className }: Props) {
+export function DocumentViewer({ fileUrl, mimeType, pageCount, pages, wordsFailed, source, picker, refused, regionRef, className }: Props) {
   const t = useTranslations("viewer");
   const [attempt, setAttempt] = useState(0);
   const [pageNumber, setPageNumber] = useState(1);
@@ -43,6 +45,8 @@ export function DocumentViewer({ fileUrl, mimeType, pageCount, pages, wordsFaile
   const [imageSize, setImageSize] = useState<Size | null>(null);
   const [imageFailed, setImageFailed] = useState(false);
   const [hovered, setHovered] = useState<Word | null>(null);
+  // touch screens have no hover, so a tapped word is offered first
+  const [offered, setOffered] = useState<{ word: Word; sourceKey: string } | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const press = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
 
@@ -67,6 +71,9 @@ export function DocumentViewer({ fileUrl, mimeType, pageCount, pages, wordsFaile
   const sheetHeight = turned && scale ? turned.height * scale : 0;
   const drawing = usePdfDrawing(canvas, pdf, pageNumber, scale);
   const failed = isPdf ? pdfFailed || pdfPage.failed || (drawing !== null && "failed" in drawing) : imageFailed;
+
+  const offer = offered && offered.sourceKey === source?.key ? offered.word : null;
+  const outlined = offer ?? hovered;
 
   const words = useMemo(() => pages?.find((page) => page.pageNumber === pageNumber)?.words ?? [], [pages, pageNumber]);
   const marks = useMemo(() => {
@@ -192,7 +199,8 @@ export function DocumentViewer({ fileUrl, mimeType, pageCount, pages, wordsFaile
           press.current = null;
           if (!start || start.moved || event.button !== 0) return;
           const word = wordUnder(event);
-          if (word) picker?.onPick(word);
+          if (word && event.pointerType === "touch") setOffered({ word, sourceKey: source?.key ?? "" });
+          else if (word) picker?.onPick(word);
         }}
         onPointerCancel={() => (press.current = null)}
         onPointerLeave={() => {
@@ -247,12 +255,32 @@ export function DocumentViewer({ fileUrl, mimeType, pageCount, pages, wordsFaile
                   <span className="source-stroke absolute -inset-0.5 outline-2 outline-source-edge ring-3 ring-paper" />
                 </span>
               ))}
-              {hovered && picker ? <span aria-hidden className="pointer-events-none absolute outline-1 outline-source-edge" style={{ left: percent(hovered.x), top: percent(hovered.y), width: percent(hovered.w), height: percent(hovered.h) }} /> : null}
+              {outlined && picker ? <span aria-hidden className="pointer-events-none absolute outline-1 outline-source-edge" style={{ left: percent(outlined.x), top: percent(outlined.y), width: percent(outlined.w), height: percent(outlined.h) }} /> : null}
             </div>
             {hovered && picker ? <WordHint word={hovered} rotation={rotation} text={picker.hint(hovered)} /> : null}
           </div>
         )}
       </div>
+      {refused ? (
+        <p role="alert" className="border-t bg-stop-tint px-3 py-1.5 text-stop">
+          {refused}
+        </p>
+      ) : null}
+      {offer && picker ? (
+        <div className="flex justify-end gap-2 border-t bg-panel px-3 py-2">
+          <Button onClick={() => setOffered(null)}>{t("cancel")}</Button>
+          <Button
+            variant="primary"
+            className="min-w-0 shrink"
+            onClick={() => {
+              picker.onPick(offer);
+              setOffered(null);
+            }}
+          >
+            <span className="truncate">{picker.hint(offer)}</span>
+          </Button>
+        </div>
+      ) : null}
       {source === undefined ? null : <SourceStrip source={source} sourcePage={sourcePage} wordsFailed={wordsFailed} loading={!pages && source !== null && source.wordIds.length > 0} />}
     </section>
   );

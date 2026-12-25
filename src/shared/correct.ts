@@ -1,10 +1,12 @@
-import type { Correction, LineEdit } from "@/shared/corrections";
-import type { LineItem } from "@/shared/documents";
-import { HEADER_FIELD_KEYS, LINE_FIELD_KEYS, type FieldSource, type HeaderFieldKey, type LineFieldKey } from "@/shared/extraction";
-import type { HeaderValues } from "@/shared/validation";
+import type { LineItem } from "./documents";
+import { HEADER_FIELD_KEYS, LINE_FIELD_KEYS, type FieldSource, type HeaderFieldKey, type LineFieldKey } from "./extraction";
+import type { HeaderValues } from "./validation";
 
-type Value = string | number | boolean | null;
-type Edit = { value: Value; wordIds?: number[] | undefined };
+export type Value = string | number | boolean | null;
+export type Edit = { value: Value; wordIds?: number[] | undefined };
+export type LineEdit = { id: string } & { [K in LineFieldKey]?: Edit | undefined };
+// already checked: by the schema on the server, by the field parsers in the browser
+export type Edits = { fields?: { [K in HeaderFieldKey]?: Edit | undefined } | undefined; lineItems?: LineEdit[] | undefined };
 type LineSummary = Record<LineFieldKey, Value>;
 export type Change = { path: string; from: Value | LineSummary | string[]; to: Value | LineSummary | string[] };
 
@@ -27,6 +29,7 @@ function editedSource(value: Value, source: FieldSource | undefined, edit: Edit)
 function correctLine(id: string, old: LineItem | undefined, edit: LineEdit, changes: Change[]): LineItem {
   // every value of an added line comes from the person, also the empty ones
   const line: LineItem = old ? { ...old, sources: { ...old.sources } } : { id, ...EMPTY_LINE, sources: Object.fromEntries(LINE_FIELD_KEYS.map((key) => [key, byUser()])) };
+  let edited = !old;
   for (const key of LINE_FIELD_KEYS) {
     const next = edit[key];
     const source = next && editedSource(line[key], line.sources[key], next);
@@ -34,12 +37,13 @@ function correctLine(id: string, old: LineItem | undefined, edit: LineEdit, chan
     if (old) changes.push({ path: `lineItems.${id}.${key}`, from: line[key], to: next.value });
     Object.assign(line, { [key]: next.value });
     line.sources[key] = source;
+    edited = true;
   }
   if (!old) changes.push({ path: `lineItems.${id}`, from: null, to: summary(line) });
-  return line;
+  return edited || !old ? line : old;
 }
 
-export function correct(current: Current, correction: Correction): Corrected {
+export function correct(current: Current, correction: Edits): Corrected {
   const changes: Change[] = [];
   const fields = { ...current.fields };
   const sources = { ...current.sources };

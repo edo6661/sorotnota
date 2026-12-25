@@ -169,10 +169,30 @@
     }
   },
   "review": {
+    "form": "Nilai dokumen",
     "parts": "Bagian peninjauan",
     "document": "Dokumen",
     "data": "Data",
-    "backTo": "Kembali ke {field}"
+    "dataWithFlags": "Data ({count, plural, other {# tanda}})",
+    "backTo": "Kembali ke {field}",
+    "flags": "{count, plural, =0 {Tidak ada tanda} other {# tanda}}",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "previousFlag": "Tanda sebelumnya",
+    "nextFlag": "Tanda berikutnya",
+    "shortcuts": "Pintasan",
+    "queue": "Dokumen yang perlu ditinjau",
+    "position": "{index} dari {count}",
+    "previousDocument": "Dokumen sebelumnya",
+    "nextDocument": "Dokumen berikutnya",
+    "useWord": "Pakai “{value}” untuk {field}",
+    "requiredMissing": "{count, plural, other {# nilai wajib belum ada.}}",
+    "warningsChanged": "Peringatan berubah. Periksa lagi.",
+    "done": {
+      "approve": "Disetujui",
+      "reject": "Ditolak",
+      "reopen": "Dibuka lagi"
+    }
   },
   "viewer": {
     "label": "Dokumen",
@@ -192,7 +212,8 @@
     "sourceFor": "Sumber {field}: halaman {page}",
     "noSource": "Tidak ada sumber di dokumen untuk {field}",
     "highlightsUnavailable": "Sorotan tidak tersedia. Dokumen tetap bisa dibaca.",
-    "loadingSource": "Mencari sumber {field}"
+    "loadingSource": "Mencari sumber {field}",
+    "cancel": "Batal"
   },
   "source": {
     "found": "Sumber ditemukan",
@@ -222,6 +243,101 @@
     "empty": "Tidak ada nilai",
     "yes": "Ya",
     "no": "Tidak",
-    "showSource": "{field}: {value}"
+    "showSource": "{field}: {value}",
+    "choose": "Pilih",
+    "showSourceOf": "Lihat sumber {field}",
+    "showSourceShort": "Lihat sumber",
+    "aiRead": "AI membaca: {value}",
+    "restore": "Kembalikan",
+    "restoreOf": "Kembalikan nilai AI untuk {field}",
+    "otherDate": "Tanggal lain"
+  },
+  "flag": {
+    "level": {
+      "BLOCKING": "Wajib",
+      "WARNING": "Periksa"
+    },
+    "MISSING_REQUIRED": "{field} wajib ada sebelum menyetujui.",
+    "TOTAL_MISMATCH": "Jumlah bagian {sum}, total tertulis {total}. Selisih: {difference}.",
+    "LINES_MISMATCH": "Jumlah baris {sum}, subtotal tertulis {subtotal}.",
+    "UNGROUNDED": "Nilai ini tidak ditemukan di dokumen. Bandingkan sendiri.",
+    "AMBIGUOUS_DATE": "Tanggal ini bisa dibaca dengan dua cara. Pilih satu.",
+    "POSSIBLE_DUPLICATE": "Vendor, nomor, dan total sama dengan {document}.",
+    "openDuplicate": "Buka"
+  },
+  "problem": {
+    "amount": "“{text}” bukan nominal uang.",
+    "negative": "“{text}” negatif. Nominal ini tidak boleh negatif.",
+    "quantity": "“{text}” bukan jumlah. Paling banyak 3 desimal.",
+    "date": "“{text}” bukan tanggal.",
+    "twoDates": "“{text}” bisa dibaca sebagai dua tanggal. Ketik yang benar.",
+    "currency": "“{text}” bukan tanda mata uang. Pilih IDR atau USD.",
+    "long": "Teks ini terlalu panjang."
+  },
+  "lines": {
+    "title": "Baris barang",
+    "titleWithCurrency": "Baris barang ({currency})",
+    "skip": "Lewati baris barang",
+    "quantity": "Jml",
+    "actions": "Tindakan",
+    "none": "Tidak ada baris barang.",
+    "deleted": "Baris dihapus.",
+    "undo": "Urungkan",
+    "add": "Tambah baris",
+    "full": "Satu dokumen paling banyak {max} baris.",
+    "delete": "Hapus baris {line}",
+    "cellMessage": "{field}: {message}"
+  },
+  "action": {
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "reopen": "Buka lagi",
+    "cancel": "Batal",
+    "retry": "Coba lagi",
+    "saved": "Tersimpan",
+    "saving": "Menyimpan",
+    "retrying": "Belum tersimpan. Mencoba lagi",
+    "notSaved": "Belum tersimpan.",
+    "approved": "Disetujui. Nilai tidak bisa diubah lagi.",
+    "rejected": "Ditolak. Dokumen ini tidak ikut diekspor.",
+    "nextDocument": "Dokumen berikutnya",
+    "backToInbox": "Kembali ke kotak masuk",
+    "rejectQuestion": "Tolak dokumen ini? Anda bisa membukanya lagi nanti.",
+    "warningsTitle": "{count, plural, other {# peringatan untuk dikonfirmasi}}",
+    "confirmAndApprove": "{count, plural, other {Konfirmasi # peringatan dan setujui}}",
+    "backToReview": "Kembali meninjau",
+    "conflict": "Dokumen ini berubah di tab lain. Nilai berikut belum tersimpan:",
+    "conflictClosed": "Dokumen ini ditutup di tab lain. Nilai berikut belum tersimpan:",
+    "loadLatest": "Muat yang terbaru",
+    "bothValues": "{field}: tersimpan {saved}, milik Anda {value}",
+    "yourValue": "{field}: {value}",
+    "linesDiffer": "Daftar barisnya berbeda.",
+    "kept": "Nilai Anda yang belum tersimpan",
+    "useAgain": "Pakai",
+    "dropKept": "Tutup",
+    "statusChanged": "Statusnya sudah berubah. Ini keadaan saat ini."
+  },
+  "shortcuts": {
+    "title": "Pintasan keyboard",
+    "close": "Tutup",
+    "group": {
+      "fields": "Di dalam isian",
+      "review": "Saat meninjau",
+      "document": "Saat dokumen difokuskan"
+    },
+    "action": {
+      "move": "Isian berikutnya atau sebelumnya; sumbernya mengikuti",
+      "saveNext": "Simpan dan pindah ke isian berikutnya",
+      "restore": "Kembalikan nilai sebelum diubah",
+      "lines": "Kolom sama, baris sebelumnya atau berikutnya",
+      "flags": "Tanda berikutnya atau sebelumnya",
+      "switchPart": "Pindah antara dokumen dan isian",
+      "approve": "Setujui",
+      "help": "Daftar ini",
+      "zoom": "Perbesar, perkecil, paskan",
+      "rotate": "Putar",
+      "pan": "Geser halaman",
+      "pages": "Halaman sebelumnya atau berikutnya"
+    }
   }
 }

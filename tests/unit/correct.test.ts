@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { correct, type Current } from "@/server/domain/correct";
+import { correct, type Current } from "@/shared/correct";
 import { correctionSchema, fieldPath, type CorrectionInput } from "@/shared/corrections";
 import { parseDates } from "@/shared/dates";
 import type { LineItem } from "@/shared/documents";

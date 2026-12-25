@@ -6,6 +6,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { UploadProvider } from "@/features/documents/upload-context";
 import { onWorkspaceRenewed } from "@/features/workspace/workspace-client";
 import { ApiError } from "@/lib/api-client";
+import { ShortcutHelp } from "./shortcut-help";
 
 const RETRYABLE = new Set(["NETWORK_ERROR", "SERVICE_UNAVAILABLE", "INTERNAL_ERROR"]);
 
@@ -24,7 +25,9 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       <ToastProvider>
-        <UploadProvider>{children}</UploadProvider>
+        <ShortcutHelp>
+          <UploadProvider>{children}</UploadProvider>
+        </ShortcutHelp>
       </ToastProvider>
     </QueryClientProvider>
   );

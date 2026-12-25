@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Transaction } from "@/server/db/client";
 import { documentEvents, documents, lineItems } from "@/server/db/schema";
-import type { Corrected } from "@/server/domain/correct";
+import type { Corrected } from "@/shared/correct";
 import type { DocumentStatus, EventType } from "@/shared/vocabulary";
 import type { DocumentRow } from "./documents";
 

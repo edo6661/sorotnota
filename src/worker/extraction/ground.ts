@@ -1,14 +1,14 @@
 import type { ExtractedField, ExtractionResult, LineFieldKey, Word } from "@/shared/extraction";
+import { hasCurrencyMark } from "@/shared/currency";
 import { isIsoDate, parseDates } from "@/shared/dates";
 import { cleanText, MAX_LENGTH, normalizeText } from "@/shared/limits";
 import { MAX_AMOUNT_MINOR, parseMoney } from "@/shared/money";
 import { normalizeQuantity } from "@/shared/quantity";
-import type { Currency, DocumentType } from "@/shared/vocabulary";
+import type { DocumentType } from "@/shared/vocabulary";
 import type { WordPage } from "../words/types";
 import type { AiExtraction, AiField } from "./schema";
 
 const NOT_PRINTED: ExtractedField = { raw: null, value: null, wordIds: [], grounded: null, candidates: [] };
-const CURRENCY_MARK: Record<Currency, RegExp> = { IDR: /(?<!\p{L})(?:rp|idr)(?!\p{L})/iu, USD: /(?:(?<!\p{L})|(?<!\p{L})us)\$|(?<!\p{L})usd(?!\p{L})/iu };
 
 // punctuation is ignored except between digits, where "1.5" and "15" are different
 const comparable = (text: string) =>
@@ -116,7 +116,7 @@ export function groundExtraction(ai: AiExtraction, pages: WordPage[], documentTy
       else places.push([id]);
     }
     const marks = places.map((place) => printed(place));
-    const grounded = marks.length > 0 && marks.every((words) => words !== null && CURRENCY_MARK[value].test(read(words)));
+    const grounded = marks.length > 0 && marks.every((words) => words !== null && hasCurrencyMark(read(words), value));
     return { raw: value, value, wordIds: grounded ? wordIds : [], grounded, candidates: [] };
   }
 

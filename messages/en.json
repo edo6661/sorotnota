@@ -169,10 +169,30 @@
     }
   },
   "review": {
+    "form": "Document values",
     "parts": "Parts of the review",
     "document": "Document",
     "data": "Data",
-    "backTo": "Back to {field}"
+    "dataWithFlags": "Data ({count, plural, one {# flag} other {# flags}})",
+    "backTo": "Back to {field}",
+    "flags": "{count, plural, =0 {No flags} one {# flag} other {# flags}}",
+    "previous": "Prev",
+    "next": "Next",
+    "previousFlag": "Previous flag",
+    "nextFlag": "Next flag",
+    "shortcuts": "Shortcuts",
+    "queue": "Documents that need review",
+    "position": "{index} of {count}",
+    "previousDocument": "Previous document",
+    "nextDocument": "Next document",
+    "useWord": "Use “{value}” for {field}",
+    "requiredMissing": "{count, plural, one {# required value is missing.} other {# required values are missing.}}",
+    "warningsChanged": "The warnings changed. Check them again.",
+    "done": {
+      "approve": "Approved",
+      "reject": "Rejected",
+      "reopen": "Reopened"
+    }
   },
   "viewer": {
     "label": "Document",
@@ -192,7 +212,8 @@
     "sourceFor": "Source for {field}: page {page}",
     "noSource": "No source on the document for {field}",
     "highlightsUnavailable": "Highlights are unavailable. The document can still be read.",
-    "loadingSource": "Looking up the source for {field}"
+    "loadingSource": "Looking up the source for {field}",
+    "cancel": "Cancel"
   },
   "source": {
     "found": "Source found",
@@ -222,6 +243,101 @@
     "empty": "No value",
     "yes": "Yes",
     "no": "No",
-    "showSource": "{field}: {value}"
+    "showSource": "{field}: {value}",
+    "choose": "Choose",
+    "showSourceOf": "Show source of {field}",
+    "showSourceShort": "Show source",
+    "aiRead": "AI read: {value}",
+    "restore": "Restore",
+    "restoreOf": "Restore the AI value of {field}",
+    "otherDate": "Another date"
+  },
+  "flag": {
+    "level": {
+      "BLOCKING": "Required",
+      "WARNING": "Check"
+    },
+    "MISSING_REQUIRED": "{field} is required before you can approve.",
+    "TOTAL_MISMATCH": "Parts add up to {sum}, total says {total}. Difference: {difference}.",
+    "LINES_MISMATCH": "Lines add up to {sum}, subtotal says {subtotal}.",
+    "UNGROUNDED": "This value was not found on the document. Compare it yourself.",
+    "AMBIGUOUS_DATE": "This date can be read two ways. Choose one.",
+    "POSSIBLE_DUPLICATE": "Same vendor, number, and total as {document}.",
+    "openDuplicate": "Open it"
+  },
+  "problem": {
+    "amount": "“{text}” is not an amount.",
+    "negative": "“{text}” is negative. This amount cannot be.",
+    "quantity": "“{text}” is not a quantity. Use up to 3 decimals.",
+    "date": "“{text}” is not a date.",
+    "twoDates": "“{text}” can be read as two dates. Type the right one.",
+    "currency": "“{text}” is not a currency mark. Choose IDR or USD.",
+    "long": "This text is too long."
+  },
+  "lines": {
+    "title": "Line items",
+    "titleWithCurrency": "Line items ({currency})",
+    "skip": "Skip line items",
+    "quantity": "Qty",
+    "actions": "Actions",
+    "none": "No line items.",
+    "deleted": "Line deleted.",
+    "undo": "Undo",
+    "add": "Add line",
+    "full": "A document can have up to {max} lines.",
+    "delete": "Delete line {line}",
+    "cellMessage": "{field}: {message}"
+  },
+  "action": {
+    "approve": "Approve",
+    "reject": "Reject",
+    "reopen": "Reopen",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "saved": "Saved",
+    "saving": "Saving",
+    "retrying": "Not saved. Retrying",
+    "notSaved": "Not saved.",
+    "approved": "Approved. Values can no longer change.",
+    "rejected": "Rejected. It will not be exported.",
+    "nextDocument": "Next document",
+    "backToInbox": "Back to inbox",
+    "rejectQuestion": "Reject this document? You can reopen it later.",
+    "warningsTitle": "{count, plural, one {# warning to confirm} other {# warnings to confirm}}",
+    "confirmAndApprove": "{count, plural, one {Confirm # warning and approve} other {Confirm # warnings and approve}}",
+    "backToReview": "Back to review",
+    "conflict": "This document changed in another tab. These values were not saved:",
+    "conflictClosed": "This document was closed in another tab. These values were not saved:",
+    "loadLatest": "Load latest",
+    "bothValues": "{field}: saved {saved}, yours {value}",
+    "yourValue": "{field}: {value}",
+    "linesDiffer": "The list of lines is different.",
+    "kept": "Your values that were not saved",
+    "useAgain": "Use",
+    "dropKept": "Dismiss",
+    "statusChanged": "The status changed in the meantime. This is the current state."
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "close": "Close",
+    "group": {
+      "fields": "In a field",
+      "review": "In a review",
+      "document": "With the document focused"
+    },
+    "action": {
+      "move": "Next or previous field; the source follows",
+      "saveNext": "Save and go to the next field",
+      "restore": "Restore the value from before this edit",
+      "lines": "Same column, previous or next line",
+      "flags": "Next or previous flag",
+      "switchPart": "Switch between document and field",
+      "approve": "Approve",
+      "help": "This list",
+      "zoom": "Zoom in, zoom out, fit",
+      "rotate": "Rotate",
+      "pan": "Move the page",
+      "pages": "Previous or next page"
+    }
   }
 }

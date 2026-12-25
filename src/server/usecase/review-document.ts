@@ -1,5 +1,5 @@
 import type { Database, Transaction } from "@/server/db/client";
-import { correct } from "@/server/domain/correct";
+import { correct } from "@/shared/correct";
 import { AppError } from "@/server/http/app-error";
 import { invalidFields } from "@/server/http/json-body";
 import { findLineItems, findPages, type DocumentRow } from "@/server/repository/documents";
