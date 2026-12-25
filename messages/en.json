@@ -22,13 +22,82 @@
   "landing": {
     "headline": "See where every value on an invoice came from.",
     "intro": "SorotNota reads an invoice or receipt, points each value back to the words on the document, and flags what does not add up. You check it, correct it, and export it.",
-    "openInbox": "Open the inbox"
+    "uploadOwn": "Upload your own",
+    "noLogin": "No account needed. The samples also work when the AI service is down.",
+    "sampleDocument": "Sample document with fictional data",
+    "demoAlt": "A receipt from a fictional shop. Its printed total is higher than its parts.",
+    "story": {
+      "title": "One receipt, from flag to file",
+      "intro": "The shop printed a total that does not match its own lines. This is what happens to it.",
+      "imageAlt": "The amounts at the bottom of the receipt, with the total highlighted.",
+      "printed": "The total is read exactly as printed, even when it looks wrong.",
+      "flagged": "The parts are added up again. When they disagree, you see both numbers and the difference.",
+      "corrected": "You decide. The value you type replaces the reading, and the original stays next to it.",
+      "exported": "Only approved documents are exported, one row per line item.",
+      "csvLabel": "Rows of the exported CSV file"
+    },
+    "accuracy": {
+      "title": "How often it is right",
+      "intro": "Measured on {total} documents, {synthetic} of them made for the test. The full page lists every failure.",
+      "link": "See the full result"
+    },
+    "pipeline": {
+      "title": "How it is built",
+      "intro": "One TypeScript codebase that runs as two processes: a web app and a worker. PostgreSQL holds both the data and the job queue.",
+      "browser": {
+        "title": "Browser",
+        "detail": "Next.js and React. Polls while a document is being read."
+      },
+      "web": {
+        "title": "Web app",
+        "detail": "Checks the file, charges the quota, and saves the document and its job together."
+      },
+      "queue": {
+        "title": "PostgreSQL",
+        "detail": "Documents, revisions, and the pg-boss queue in one database."
+      },
+      "worker": {
+        "title": "Worker",
+        "detail": "Reads words from the PDF text layer, or with Tesseract OCR."
+      },
+      "model": {
+        "title": "AI model",
+        "detail": "Gemini returns values and word numbers in a fixed schema."
+      },
+      "review": {
+        "title": "Checks",
+        "detail": "Code confirms that the words contain the value, then recalculates the sums."
+      },
+      "source": {
+        "title": "The model points, the code decides",
+        "detail": "The AI never returns coordinates or a confidence score. It names words, and a value whose words do not contain it is marked as having no source."
+      },
+      "races": {
+        "title": "Two workers can never both win",
+        "detail": "Every run gets its own number. A repeated or late job finds that the document has moved on and drops its result."
+      },
+      "quota": {
+        "title": "Every AI call is paid for first",
+        "detail": "Limits per workspace, network, and day are claimed in the database before the call, so a crash can cost a unit but never hide one."
+      },
+      "failure": {
+        "title": "Edits are never silently lost",
+        "detail": "Each save carries a revision. If another tab was faster, you see both values and choose."
+      },
+      "code": "Read the code"
+    },
+    "privacy": {
+      "title": "Privacy and limits",
+      "data": "This is a public demo, so do not upload confidential documents. The words on an uploaded document are sent to Google Gemini, and the file is stored privately on Cloudflare R2. Documents, corrections, and files are deleted every day at 03:00 WIB.",
+      "limits": "Uploads are limited per workspace, per network, and per day. Samples never count toward the limit, and their results were stored in advance."
+    },
+    "footer": "SorotNota is a portfolio project. Every company, person, and document in it is fictional."
   },
   "inbox": {
     "title": "Inbox",
     "documentCount": "{count, plural, one {# document} other {# documents}}",
     "upload": "Upload",
-    "emptyLead": "No documents yet. Upload an invoice or receipt to start.",
+    "emptyLead": "No documents yet. Open a sample to see how it works, or upload your own.",
     "filter": "Filter by status",
     "all": "All",
     "columns": {
@@ -148,7 +217,7 @@
     "choose": "Choose files",
     "limits": "PDF, JPG, or PNG. Up to 10 MB and 5 pages each.",
     "startStaged": "{count, plural, one {Upload # file} other {Upload # files}}",
-    "unavailable": "Uploads are not available right now. Your existing documents still work.",
+    "unavailable": "Uploads are not available right now. Your existing documents and the samples still work.",
     "left": "{count} of {limit} uploads left today",
     "privacyTitle": "Do not upload confidential documents",
     "privacy": "This is a public demo. The words on your document are sent to Google Gemini to be read, and the file is stored privately on Cloudflare R2. Everything is deleted daily at 03:00 WIB.",
@@ -377,5 +446,42 @@
       "json": "JSON"
     },
     "showNeedsReview": "Show documents that need review"
+  },
+  "samples": {
+    "title": "Sample documents",
+    "intro": "Three are ordinary, three have a problem to find. Open one here, or download it and upload it like your own.",
+    "try": "Try a sample document",
+    "open": "Open",
+    "download": "Download",
+    "openFailed": "The sample was not opened.",
+    "kind": "{type}, {currency}",
+    "type": {
+      "INVOICE": "Invoice",
+      "RECEIPT": "Receipt"
+    },
+    "dinner-receipt": {
+      "title": "Restaurant dinner",
+      "detail": "A photo taken at an angle, with a service charge and local tax."
+    },
+    "office-invoice": {
+      "title": "Office supplies",
+      "detail": "A digital PDF with 20 lines over two pages."
+    },
+    "wrong-total-receipt": {
+      "title": "Wrong total",
+      "detail": "The printed total is higher than its parts. A note at the bottom tries to instruct the AI."
+    },
+    "ambiguous-date-invoice": {
+      "title": "Unclear date",
+      "detail": "03/04/2026 can mean 3 April or 4 March. It also has a discount."
+    },
+    "tax-included-receipt": {
+      "title": "Tax included",
+      "detail": "A scanned receipt whose prices already contain the tax."
+    },
+    "missing-date-invoice": {
+      "title": "Missing date",
+      "detail": "The sender forgot the invoice date, so it cannot be approved yet."
+    }
   }
 }

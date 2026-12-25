@@ -42,7 +42,7 @@ try {
     const { pages, wordSource } = await readWords({ bytes, mimeType }, ocr, signal);
     const { result } = await extract({ provider, pages, pay: async () => {}, signal });
     stored.push({ key, documentType: type, currency, hasIssues, originalFilename, mimeType, byteSize: bytes.byteLength, pageCount, sha256: createHash("sha256").update(bytes).digest("hex"), model: provider.model, promptVersion: PROMPT_VERSION, wordSource, result, pages });
-    await sharp(await firstPage(bytes, mimeType)).resize({ width: 480 }).webp({ quality: 72 }).toFile(`public/samples/${key}.webp`);
+    await sharp(await firstPage(bytes, mimeType)).resize({ width: 900, withoutEnlargement: true }).webp({ quality: 70 }).toFile(`public/samples/${key}.webp`);
     console.log(key, provider.model, wordSource, pageCount);
   }
 } finally {

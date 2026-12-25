@@ -20,15 +20,84 @@
     "dismiss": "Tutup"
   },
   "landing": {
-    "headline": "Lihat dari mana setiap nilai di invoice berasal.",
-    "intro": "SorotNota membaca invoice atau struk, menunjukkan kata sumber setiap nilai di dokumennya, dan menandai angka yang tidak cocok. Anda memeriksa, mengoreksi, lalu mengekspornya.",
-    "openInbox": "Buka kotak masuk"
+    "headline": "Lihat asal setiap nilai di faktur Anda.",
+    "intro": "SorotNota membaca faktur atau struk, menunjukkan kata di dokumen yang menjadi asal setiap nilai, dan menandai hitungan yang tidak cocok. Anda memeriksa, memperbaiki, lalu mengekspornya.",
+    "uploadOwn": "Unggah milik sendiri",
+    "noLogin": "Tanpa akun. Contoh tetap berfungsi saat layanan AI sedang mati.",
+    "sampleDocument": "Dokumen contoh dengan data fiktif",
+    "demoAlt": "Struk dari toko fiktif. Total yang tercetak lebih besar daripada jumlah rinciannya.",
+    "story": {
+      "title": "Satu struk, dari tanda hingga berkas",
+      "intro": "Toko mencetak total yang tidak cocok dengan rinciannya sendiri. Inilah yang terjadi selanjutnya.",
+      "imageAlt": "Bagian jumlah di bawah struk, dengan total yang disorot.",
+      "printed": "Total dibaca persis seperti tercetak, walaupun tampak salah.",
+      "flagged": "Rinciannya dijumlahkan ulang. Jika berbeda, Anda melihat kedua angka dan selisihnya.",
+      "corrected": "Anda yang memutuskan. Nilai yang Anda ketik menggantikan hasil baca, dan aslinya tetap terlihat di sampingnya.",
+      "exported": "Hanya dokumen yang disetujui yang diekspor, satu baris per rincian.",
+      "csvLabel": "Baris dari berkas CSV yang diekspor"
+    },
+    "accuracy": {
+      "title": "Seberapa sering hasilnya tepat",
+      "intro": "Diukur pada {total} dokumen, {synthetic} di antaranya dibuat untuk uji ini. Halaman lengkapnya memuat semua kegagalan.",
+      "link": "Lihat hasil lengkap"
+    },
+    "pipeline": {
+      "title": "Cara kerjanya",
+      "intro": "Satu basis kode TypeScript yang berjalan sebagai dua proses: aplikasi web dan worker. PostgreSQL menyimpan data sekaligus antrean pekerjaan.",
+      "browser": {
+        "title": "Browser",
+        "detail": "Next.js dan React. Memeriksa status secara berkala selama dokumen dibaca."
+      },
+      "web": {
+        "title": "Aplikasi web",
+        "detail": "Memeriksa berkas, memotong kuota, lalu menyimpan dokumen bersama pekerjaannya."
+      },
+      "queue": {
+        "title": "PostgreSQL",
+        "detail": "Dokumen, revisi, dan antrean pg-boss dalam satu basis data."
+      },
+      "worker": {
+        "title": "Worker",
+        "detail": "Membaca kata dari lapisan teks PDF, atau dengan OCR Tesseract."
+      },
+      "model": {
+        "title": "Model AI",
+        "detail": "Gemini mengembalikan nilai dan nomor kata dalam skema tetap."
+      },
+      "review": {
+        "title": "Pemeriksaan",
+        "detail": "Kode memastikan kata itu memuat nilainya, lalu menghitung ulang jumlahnya."
+      },
+      "source": {
+        "title": "Model menunjuk, kode memutuskan",
+        "detail": "AI tidak pernah memberi koordinat atau skor keyakinan. AI hanya menyebut kata, dan nilai yang tidak termuat dalam kata itu ditandai tanpa sumber."
+      },
+      "races": {
+        "title": "Dua worker tidak mungkin sama-sama menang",
+        "detail": "Setiap proses punya nomor sendiri. Pekerjaan yang terulang atau terlambat akan melihat bahwa dokumennya sudah berubah, lalu membuang hasilnya."
+      },
+      "quota": {
+        "title": "Setiap panggilan AI dibayar di muka",
+        "detail": "Batas per ruang kerja, jaringan, dan hari dipotong di basis data sebelum panggilan. Proses yang gagal bisa menghabiskan satu jatah, tetapi tidak pernah menyembunyikannya."
+      },
+      "failure": {
+        "title": "Perubahan tidak pernah hilang diam-diam",
+        "detail": "Setiap penyimpanan membawa nomor revisi. Jika tab lain lebih cepat, Anda melihat kedua nilai dan memilih."
+      },
+      "code": "Baca kodenya"
+    },
+    "privacy": {
+      "title": "Privasi dan batasan",
+      "data": "Ini demo publik, jadi jangan unggah dokumen rahasia. Kata-kata di dokumen yang diunggah dikirim ke Google Gemini, dan berkasnya disimpan secara privat di Cloudflare R2. Dokumen, koreksi, dan berkas dihapus setiap hari pukul 03.00 WIB.",
+      "limits": "Unggahan dibatasi per ruang kerja, per jaringan, dan per hari. Contoh tidak pernah mengurangi jatah, dan hasilnya sudah disimpan sebelumnya."
+    },
+    "footer": "SorotNota adalah proyek portofolio. Semua perusahaan, orang, dan dokumen di dalamnya fiktif."
   },
   "inbox": {
     "title": "Kotak masuk",
     "documentCount": "{count, plural, other {# dokumen}}",
     "upload": "Unggah",
-    "emptyLead": "Belum ada dokumen. Unggah invoice atau struk untuk memulai.",
+    "emptyLead": "Belum ada dokumen. Buka contoh untuk melihat cara kerjanya, atau unggah milik Anda.",
     "filter": "Saring menurut status",
     "all": "Semua",
     "columns": {
@@ -148,7 +217,7 @@
     "choose": "Pilih file",
     "limits": "PDF, JPG, atau PNG. Maksimal 10 MB dan 5 halaman per file.",
     "startStaged": "{count, plural, other {Unggah # file}}",
-    "unavailable": "Unggahan sedang tidak tersedia. Dokumen yang sudah ada tetap bisa dipakai.",
+    "unavailable": "Unggahan sedang tidak tersedia. Dokumen Anda dan contoh tetap berfungsi.",
     "left": "Sisa {count} dari {limit} unggahan hari ini",
     "privacyTitle": "Jangan unggah dokumen rahasia",
     "privacy": "Ini demo publik. Kata-kata di dokumen Anda dikirim ke Google Gemini untuk dibaca, dan filenya disimpan secara privat di Cloudflare R2. Semuanya dihapus setiap hari pukul 03.00 WIB.",
@@ -377,5 +446,42 @@
       "json": "JSON"
     },
     "showNeedsReview": "Lihat dokumen yang perlu ditinjau"
+  },
+  "samples": {
+    "title": "Dokumen contoh",
+    "intro": "Tiga dokumen biasa, tiga lagi punya masalah untuk ditemukan. Buka di sini, atau unduh lalu unggah seperti dokumen Anda sendiri.",
+    "try": "Coba dokumen contoh",
+    "open": "Buka",
+    "download": "Unduh",
+    "openFailed": "Contoh tidak terbuka.",
+    "kind": "{type}, {currency}",
+    "type": {
+      "INVOICE": "Faktur",
+      "RECEIPT": "Struk"
+    },
+    "dinner-receipt": {
+      "title": "Makan malam di restoran",
+      "detail": "Foto yang diambil agak miring, dengan biaya layanan dan pajak daerah."
+    },
+    "office-invoice": {
+      "title": "Alat tulis kantor",
+      "detail": "PDF digital dengan 20 baris dalam dua halaman."
+    },
+    "wrong-total-receipt": {
+      "title": "Total salah",
+      "detail": "Total yang tercetak lebih besar daripada rinciannya. Catatan di bawahnya mencoba memberi perintah kepada AI."
+    },
+    "ambiguous-date-invoice": {
+      "title": "Tanggal tidak jelas",
+      "detail": "03/04/2026 bisa berarti 3 April atau 4 Maret. Ada juga diskon."
+    },
+    "tax-included-receipt": {
+      "title": "Sudah termasuk pajak",
+      "detail": "Struk hasil pindai yang harganya sudah memuat pajak."
+    },
+    "missing-date-invoice": {
+      "title": "Tanpa tanggal",
+      "detail": "Pengirim lupa mencantumkan tanggal faktur, jadi belum bisa disetujui."
+    }
   }
 }

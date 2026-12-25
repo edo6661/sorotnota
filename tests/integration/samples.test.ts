@@ -40,7 +40,7 @@ async function download(key: string) {
 it("lists the gallery in order without internal data", async () => {
   const { GET } = await import("@/app/api/v1/samples/route");
   const { data } = (await (await GET()).json()) as { data: SampleItem[] };
-  expect(data.map((sample) => sample.key)).toEqual(["dinner-receipt", "office-invoice", "wrong-total-invoice", "ambiguous-date-invoice", "tax-included-receipt", "missing-date-receipt"]);
+  expect(data.map((sample) => sample.key)).toEqual(["dinner-receipt", "office-invoice", "wrong-total-receipt", "ambiguous-date-invoice", "tax-included-receipt", "missing-date-invoice"]);
   expect(Object.keys(data[0]!)).toEqual(["key", "documentType", "currency", "hasIssues", "originalFilename", "mimeType", "byteSize", "pageCount"]);
 });
 
@@ -55,7 +55,7 @@ it("downloads the original file, and nothing for an unknown key", async () => {
 it("opens a sample once per workspace, without quota or AI", async () => {
   const cookie = await newGuest();
   // two clicks at once
-  const answers = await Promise.all([open("wrong-total-invoice", { cookie }), open("wrong-total-invoice", { cookie })]);
+  const answers = await Promise.all([open("wrong-total-receipt", { cookie }), open("wrong-total-receipt", { cookie })]);
   expect(answers.map((answer) => answer.status).sort()).toEqual([200, 201]);
   const { id } = answers[0]!.body.data.document;
   expect(answers[1]!.body.data.document.id).toBe(id);
@@ -66,11 +66,11 @@ it("opens a sample once per workspace, without quota or AI", async () => {
   await processDocument(test.db, read, { documentId: id, attempt: 1 }, new AbortController().signal);
   const { GET } = await import("@/app/api/v1/documents/[id]/route");
   const { data } = await (await GET(request(`/documents/${id}`, { cookie }), { params: Promise.resolve({ id }) })).json();
-  expect(data).toMatchObject({ status: "NEEDS_REVIEW", source: "SAMPLE", sampleKey: "wrong-total-invoice", fields: { vendor: "PT Arung Kargo Semesta", total: 212_575_000 } });
+  expect(data).toMatchObject({ status: "NEEDS_REVIEW", source: "SAMPLE", sampleKey: "wrong-total-receipt", fields: { vendor: "Toko Arung Semesta", total: 59_950_000 } });
   expect(data.flags.map((flag: { code: string }) => flag.code)).toEqual(["TOTAL_MISMATCH"]);
   expect((await test.db.select({ rows: count() }).from(quotaUsage))[0]!.rows).toBe(0);
 
-  const other = await open("wrong-total-invoice", { cookie: await newGuest() });
+  const other = await open("wrong-total-receipt", { cookie: await newGuest() });
   expect(other.status).toBe(201);
   expect(other.body.data.document.id).not.toBe(id);
 });
@@ -85,9 +85,9 @@ it("refuses a missing workspace, an unknown sample, a bad body, and another site
 });
 
 it("never shows the words of a changed sample next to the old file", async () => {
-  const opened = await open("missing-date-receipt", { cookie: await newGuest() });
+  const opened = await open("missing-date-invoice", { cookie: await newGuest() });
   const { id } = opened.body.data.document;
-  const [before] = await test.db.select().from(samples).where(eq(samples.key, "missing-date-receipt"));
+  const [before] = await test.db.select().from(samples).where(eq(samples.key, "missing-date-invoice"));
   await test.db.update(samples).set({ sha256: "f".repeat(64), storageKey: "samples/changed" }).where(eq(samples.key, before!.key));
   const read = createReader({ db: test.db, storage, ocr: { recognize: vi.fn(), close: vi.fn() }, provider: null, quota: { WORKSPACE: 0, IP: 0, TOTAL: 0 } });
   await processDocument(test.db, read, { documentId: id, attempt: 1 }, new AbortController().signal);
@@ -103,7 +103,7 @@ it("can be seeded again, updates by key, and retires a sample only when no guest
   await replaceSamples(test.db, keep);
   const left = await test.db.select({ key: samples.key, position: samples.position }).from(samples);
   expect(left).toContainEqual({ key: "office-invoice", position: 9 });
-  expect(left.map((row) => row.key).sort()).toEqual(["dinner-receipt", "office-invoice", "wrong-total-invoice"]);
+  expect(left.map((row) => row.key).sort()).toEqual(["dinner-receipt", "office-invoice", "wrong-total-receipt"]);
   expect(await seedSamples(test.db, storage)).toBe(6);
   expect((await test.db.select({ rows: count() }).from(samples))[0]!.rows).toBe(6);
   expect((await test.db.select({ rows: count() }).from(documents))[0]!.rows).toBe(3);

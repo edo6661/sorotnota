@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { OpenSampleButton } from "@/features/samples/open-sample-button";
 import { formatBytes } from "@/lib/format";
 import { useQuota } from "../api/documents";
 import { useUploads } from "../upload-context";
@@ -17,6 +18,7 @@ const RETRYABLE = new Set(["NETWORK_ERROR", "RATE_LIMITED", "SERVICE_UNAVAILABLE
 
 export function UploadPanel({ closable }: { closable: boolean }) {
   const t = useTranslations("upload");
+  const samples = useTranslations("samples");
   const input = useRef<HTMLInputElement>(null);
   const { items, queue, setPanelOpen } = useUploads();
   const { data: quota } = useQuota();
@@ -57,16 +59,20 @@ export function UploadPanel({ closable }: { closable: boolean }) {
                 {t("startStaged", { count: staged })}
               </Button>
             ) : null}
-            <Button variant={staged > 0 ? "secondary" : "primary"} className="max-sm:flex-1" onClick={() => input.current?.click()} disabled={quota?.uploadsAvailable === false}>
+            <Button variant={staged > 0 || quota?.uploadsAvailable === false ? "secondary" : "primary"} className="max-sm:flex-1" onClick={() => input.current?.click()} disabled={quota?.uploadsAvailable === false}>
               <FileUp aria-hidden size={16} strokeWidth={1.75} />
               {t("choose")}
             </Button>
           </div>
           <p className="text-muted">{t("limits")}</p>
           {quota && !quota.uploadsAvailable ? (
-            <p role="status" className="max-w-[44ch] text-warn">
-              {t("unavailable")}
-            </p>
+            <>
+              <p role="status" className="max-w-[44ch] text-warn">
+                {t("unavailable")}
+              </p>
+              {/* the empty inbox already offers one */}
+              {closable ? <OpenSampleButton sampleKey="wrong-total-receipt" label={samples("try")} variant="primary" /> : null}
+            </>
           ) : left !== null ? (
             <p className="text-muted">{t("left", { count: left, limit: quota!.limit })}</p>
           ) : null}

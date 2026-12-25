@@ -51,6 +51,15 @@ export function uploadDocument(file: File): Promise<UploadResult> {
   });
 }
 
+export function useOpenSample() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (sampleKey: string) => workspaceClient.withWorkspace(() => api<UploadResult>("/documents/from-sample", { method: "POST", json: { sampleKey } })),
+    // the review page is next, so it does not wait for the list
+    onSuccess: () => void refresh(),
+  });
+}
+
 function useRefresh() {
   const client = useQueryClient();
   return () => Promise.all([client.invalidateQueries({ queryKey: documentKeys.all }), client.invalidateQueries({ queryKey: documentKeys.quota })]);

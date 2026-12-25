@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { ExportError, ExportMenu, useExport } from "@/features/export/export-menu";
+import { OpenSampleButton } from "@/features/samples/open-sample-button";
 import { toApiError } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import type { DocumentList, DocumentListItem } from "@/shared/documents";
@@ -63,7 +64,12 @@ export function Inbox() {
 
       {showPanel ? (
         <div className="px-4 pb-4">
-          {empty ? <p className="mb-3">{t("emptyLead")}</p> : null}
+          {empty ? (
+            <div className="mb-4">
+              <p className="mb-3">{t("emptyLead")}</p>
+              <TrySample />
+            </div>
+          ) : null}
           <UploadPanel closable={!empty} />
         </div>
       ) : null}
@@ -125,6 +131,11 @@ export function Inbox() {
       <DeleteDialog document={deleting} onClose={() => setDeleting(null)} />
     </div>
   );
+}
+
+function TrySample() {
+  const t = useTranslations("samples");
+  return <OpenSampleButton sampleKey="wrong-total-receipt" label={t("try")} />;
 }
 
 function EmptyFilter({ status }: { status: DocumentStatus }) {
