@@ -1,0 +1,89 @@
+name: Deploy
+
+# only after CI passed for the same commit on main
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    # DEPLOY_ENABLED is a repository variable, so nothing is published before the server is ready
+    if: vars.DEPLOY_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.names.outputs.tag }}
+    strategy:
+      matrix:
+        target: [web, worker]
+    steps:
+      - name: Refuse an older commit, such as a repeated CI run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SHA"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - id: names
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          echo "tag=sha-$(echo "$SHA" | cut -c1-7)" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/$(echo "$REPOSITORY" | tr '[:upper:]' '[:lower:]')-${{ matrix.target }}" >> "$GITHUB_OUTPUT"
+      - name: Log in to the registry
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and push
+        env:
+          IMAGE: ${{ steps.names.outputs.image }}
+          TAG: ${{ steps.names.outputs.tag }}
+        run: |
+          docker build --target "${{ matrix.target }}" -t "$IMAGE:$TAG" -t "$IMAGE:latest" .
+          docker push --all-tags "$IMAGE"
+
+  server:
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      PORT: ${{ secrets.DEPLOY_PORT }}
+      USER_NAME: ${{ secrets.DEPLOY_USER }}
+      APP_PATH: ${{ secrets.DEPLOY_PATH }}
+      TAG: ${{ needs.images.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Prepare SSH with a pinned host key
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Send the files of this commit
+        run: scp -i ~/.ssh/deploy -P "$PORT" compose.prod.yaml scripts/deploy.sh "$USER_NAME@$HOST:$APP_PATH/"
+      - name: Pull, migrate, and restart
+        run: ssh -i ~/.ssh/deploy -p "$PORT" "$USER_NAME@$HOST" "cd '$APP_PATH' && DEPLOY_IMAGE_TAG='$TAG' sh deploy.sh"
+      - name: Check the public address
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+        run: curl --fail --silent --show-error --retry 6 --retry-delay 10 --retry-all-errors "$PUBLIC_URL/api/v1/health"

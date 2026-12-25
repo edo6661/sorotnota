@@ -5,7 +5,7 @@ import { OpenSampleButton } from "@/features/samples/open-sample-button";
 import { accuracyReport } from "@/features/accuracy/report";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations("accuracy"))("title") };
+  return { title: (await getTranslations("accuracy"))("title"), alternates: { canonical: "/accuracy" } };
 }
 
 export default async function AccuracyPage() {

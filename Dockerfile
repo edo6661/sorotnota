@@ -8,7 +8,7 @@ RUN npm run build
 
 FROM build AS worker-modules
 # the worker never loads the browser side, which is most of the size
-RUN npm prune --omit=dev --no-audit --no-fund && rm -rf node_modules/next node_modules/@next node_modules/lucide-react
+RUN npm prune --omit=dev --no-audit --no-fund && rm -rf node_modules/next node_modules/@next node_modules/@swc node_modules/lucide-react node_modules/react-dom node_modules/@tanstack node_modules/tailwindcss node_modules/@tailwindcss node_modules/lightningcss*
 
 FROM node:26.15.1-slim AS worker
 WORKDIR /app

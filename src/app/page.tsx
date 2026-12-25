@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -24,6 +25,8 @@ function Section({ title, intro, children }: { title: string; intro: string; chi
     </section>
   );
 }
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);

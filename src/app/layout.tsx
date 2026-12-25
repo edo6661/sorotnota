@@ -7,13 +7,20 @@ import type { ReactNode } from "react";
 import { Providers } from "@/features/shell/providers";
 import { TopBar } from "@/features/shell/top-bar";
 import { isTheme, THEME_COOKIE } from "@/i18n/config";
+import { getEnv } from "@/server/config/env";
 import "./globals.css";
 
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
-  return { title: { default: t("name"), template: `%s · ${t("name")}` }, description: t("description") };
+  return {
+    metadataBase: new URL(getEnv().APP_ORIGIN),
+    title: { default: t("name"), template: `%s · ${t("name")}` },
+    description: t("description"),
+    openGraph: { type: "website", siteName: t("name"), title: t("name"), description: t("description"), images: [{ url: "/og.png", width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image" },
+  };
 }
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
