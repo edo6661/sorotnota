@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { createGate } from "@/server/files/gate";
 import { inspectFile } from "@/server/files/inspect";
+import { log } from "@/server/log";
 import { cleanFilename } from "@/server/http/multipart";
 import { decodeCursor, encodeCursor, parseLimit } from "@/server/http/query";
 import { MAX_FILE_BYTES } from "@/shared/documents";
-import { makeImage, makePdf, makePdfBomb } from "../support/files";
+import { makeImage, makePaddedPdf, makePdf, makePdfBomb } from "../support/files";
 
 const code = (value: string) => expect.objectContaining({ code: value });
 
@@ -34,12 +36,30 @@ describe("inspectFile", () => {
 });
 
 describe("a PDF that unpacks to far more than its size", () => {
-  it("is refused without ending the process", { timeout: 20_000 }, async () => {
-    const bomb = makePdfBomb(100);
-    expect(bomb.length).toBeLessThan(200 * 1024);
+  it.each([
+    ["cross-reference entries", () => makePdfBomb(100)],
+    ["one huge buffer", () => makePaddedPdf(900)],
+  ])("is refused by a limit, not by a crash: %s", { timeout: 30_000 }, async (_, make) => {
+    const warn = vi.spyOn(log, "warn");
+    const bomb = make();
+    expect(bomb.length).toBeLessThan(1024 * 1024);
     await expect(inspectFile(bomb)).rejects.toEqual(code("FILE_CORRUPT"));
+    expect(warn).toHaveBeenCalledWith("PDF refused", expect.objectContaining({ reason: "LIMIT" }));
+    warn.mockRestore();
     expect(await inspectFile(makePdf(["next"]))).toMatchObject({ pageCount: 1 });
   });
+});
+
+it("refuses work when too much is already waiting", async () => {
+  const run = createGate(1, 1, () => new Error("busy"));
+  const release = Promise.withResolvers<void>();
+  const first = run(() => release.promise);
+  const second = run(async () => "second");
+  await expect(run(async () => "third")).rejects.toThrow("busy");
+  release.resolve();
+  await first;
+  expect(await second).toBe("second");
+  expect(await run(async () => "later")).toBe("later");
 });
 
 describe("cleanFilename", () => {

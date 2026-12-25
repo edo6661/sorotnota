@@ -3,12 +3,12 @@ import { deflateSync } from "node:zlib";
 import sharp from "sharp";
 
 // a small valid PDF with one line of text per page
-export function makePdf(pages: string[], options: { encrypt?: boolean } = {}): Uint8Array<ArrayBuffer> {
+export function makePdf(pages: string[], options: { encrypt?: boolean; rotate?: 90 | 180 | 270 } = {}): Uint8Array<ArrayBuffer> {
   const objects: string[] = ["<< /Type /Catalog /Pages 2 0 R >>", ""];
   const kids: string[] = [];
   for (const text of pages) {
     const stream = `BT /F1 12 Tf 72 700 Td (${text}) Tj ET`;
-    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${objects.length + 2} 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>`);
+    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Rotate ${options.rotate ?? 0} /Contents ${objects.length + 2} 0 R /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>`);
     kids.push(`${objects.length} 0 R`);
     objects.push(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
   }
@@ -29,6 +29,29 @@ export function makePdf(pages: string[], options: { encrypt?: boolean } = {}): U
   body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("")}`;
   body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R${trailer} >>\nstartxref\n${xref}\n%%EOF\n`;
   return new Uint8Array(Buffer.from(body, "latin1"));
+}
+
+// a small object stream that unpacks to `megabytes` of spaces, which grows buffers instead of the heap
+export function makePaddedPdf(megabytes: number): Uint8Array<ArrayBuffer> {
+  const size = megabytes * 1024 * 1024;
+  const objects = Buffer.alloc(size, " ");
+  const catalog = "<< /Type /Catalog /Pages 2 0 R >>";
+  const index = `1 0 2 ${catalog.length + 1} `;
+  objects.write(index, 0);
+  objects.write(`${catalog} << /Type /Pages /Kids [] /Count 0 >>`, size - 200);
+  const packed = deflateSync(objects, { level: 9 });
+  const header = Buffer.from("%PDF-1.5\n");
+  const stream = Buffer.concat([Buffer.from(`5 0 obj\n<< /Type /ObjStm /N 2 /First ${size - 200} /Filter /FlateDecode /Length ${packed.length} >>\nstream\n`), packed, Buffer.from("\nendstream\nendobj\n")]);
+  const row = (type: number, value: number, last: number) => {
+    const bytes = Buffer.alloc(6);
+    bytes.writeUInt8(type, 0);
+    bytes.writeUInt32BE(value, 1);
+    bytes.writeUInt8(last, 5);
+    return bytes;
+  };
+  const rows = Buffer.concat([row(0, 0, 0), row(2, 5, 0), row(2, 5, 1), row(1, header.length, 0)]);
+  const xref = Buffer.concat([Buffer.from(`6 0 obj\n<< /Type /XRef /W [1 4 1] /Index [0 3 5 1] /Size 7 /Root 1 0 R /Length ${rows.length} >>\nstream\n`), rows, Buffer.from(`\nendstream\nendobj\nstartxref\n${header.length + stream.length}\n%%EOF\n`)]);
+  return new Uint8Array(Buffer.concat([header, stream, xref]));
 }
 
 export async function makeImage(format: "png" | "jpeg", size = 64): Promise<Uint8Array<ArrayBuffer>> {

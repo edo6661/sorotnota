@@ -8,7 +8,7 @@ import { countPdfPages } from "./pdf-pages";
 // a small file can still decode to gigabytes, so the pixel count is limited too
 const MAX_PIXELS = 40_000_000;
 // both checks can need hundreds of megabytes
-const inTurn = createGate(2);
+const inTurn = createGate(2, 10, () => new AppError("SERVICE_UNAVAILABLE", "Too many files are being checked. Try again."));
 
 export type InspectedFile = { mimeType: MimeType; pageCount: number };
 

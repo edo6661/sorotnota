@@ -6,7 +6,19 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM node:26.15.1-slim
+FROM build AS worker-modules
+# the worker never loads the browser side, which is most of the size
+RUN npm prune --omit=dev --no-audit --no-fund && rm -rf node_modules/next node_modules/@next node_modules/lucide-react
+
+FROM node:26.15.1-slim AS worker
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=worker-modules /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER node
+CMD ["node", "dist/worker.mjs"]
+
+FROM node:26.15.1-slim AS web
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build /app/.next/standalone ./

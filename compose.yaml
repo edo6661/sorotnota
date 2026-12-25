@@ -1,8 +1,10 @@
 name: sorotnota
 
 x-app: &app
-  image: sorotnota-app:local
-  build: .
+  image: sorotnota-web:local
+  build:
+    context: .
+    target: web
   environment: &app-env
     APP_ENV: ${APP_ENV:?copy .env.example to .env}
     APP_ORIGIN: ${APP_ORIGIN:?}
@@ -92,7 +94,10 @@ services:
 
   worker:
     <<: *app
-    command: ["node", "dist/worker.mjs"]
+    image: sorotnota-worker:local
+    build:
+      context: .
+      target: worker
     depends_on:
       setup:
         condition: service_completed_successfully

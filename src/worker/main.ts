@@ -3,8 +3,9 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { EnvError, getEnv } from "@/server/config/env";
 import { log } from "@/server/log";
 import { createS3Storage } from "@/server/storage/s3";
-import { DocumentFailure } from "./process-document";
+import { createReader } from "./read-document";
 import { startWorker, type WorkerOptions, type WorkerRuntime } from "./runtime";
+import { createOcr } from "./words/ocr";
 
 const MAX_BACKOFF_MS = 30_000;
 
@@ -22,6 +23,8 @@ async function startWithBackoff(options: WorkerOptions, isStopping: () => boolea
 
 async function main() {
   const env = getEnv();
+  const storage = createS3Storage(env);
+  const ocr = createOcr();
   let runtime: WorkerRuntime | null = null;
   let stopping = false;
 
@@ -40,6 +43,7 @@ async function main() {
     log.info("worker stopping", { signal });
     try {
       await runtime?.stop();
+      await ocr.close();
       process.exit(0);
     } catch (error) {
       log.error("worker did not stop cleanly", error);
@@ -50,12 +54,7 @@ async function main() {
   process.on("SIGINT", () => void shutdown("SIGINT"));
 
   runtime = await startWithBackoff(
-    {
-      databaseUrl: env.DATABASE_URL,
-      storage: createS3Storage(env),
-      // reading documents arrives with the extraction pipeline
-      read: () => Promise.reject(new DocumentFailure("AI_UNAVAILABLE")),
-    },
+    { databaseUrl: env.DATABASE_URL, storage, read: createReader({ storage, ocr }) },
     () => stopping,
   );
 }
