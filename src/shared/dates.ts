@@ -14,8 +14,12 @@ export function isIsoDate(text: string): boolean {
 
 const fullYear = (text: string) => (text.length === 2 ? 2000 + Number(text) : Number(text));
 
+// far longer than any printed date; the patterns below get slow on long text
+const MAX_TEXT = 200;
+
 // every calendar date the printed text can mean; two results mean that day and month could be swapped
 export function parseDates(printed: string): string[] {
+  if (printed.length > MAX_TEXT) return [];
   const text = printed.toLowerCase();
   const found = (...dates: (string | null)[]) => [...new Set(dates.filter((date) => date !== null))];
 

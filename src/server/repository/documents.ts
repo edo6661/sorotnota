@@ -81,7 +81,7 @@ export async function findDuplicates(db: Database | Transaction, workspaceId: st
   return new Map(result.rows.map((row) => [row.id, { id: row.other_id, originalFilename: row.original_filename }]));
 }
 
-export async function findExtraction(db: Database, documentId: string) {
+export async function findExtraction(db: Database | Transaction, documentId: string) {
   const [row] = await db.select().from(extractions).where(eq(extractions.documentId, documentId));
   return row ?? null;
 }

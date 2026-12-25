@@ -1,5 +1,5 @@
 import type { Database, Transaction } from "@/server/db/client";
-import { countByStatus, findDuplicates, findExtraction, findLineItems, listDocuments, type Cursor, type DocumentRow, type LineItemRow } from "@/server/repository/documents";
+import { countByStatus, findDocument, findDuplicates, findExtraction, findLineItems, listDocuments, type Cursor, type DocumentRow, type LineItemRow } from "@/server/repository/documents";
 import type { DocumentDetail, DocumentList, DocumentListItem, LineItem } from "@/shared/documents";
 import { validate, type Flag, type HeaderValues } from "@/shared/validation";
 import type { DocumentStatus } from "@/shared/vocabulary";
@@ -83,8 +83,19 @@ export async function readDocumentFlags(db: Database | Transaction, row: Documen
   return { lines, duplicateOf, flags: flagsOf(row, lines, duplicateOf !== null) };
 }
 
-export async function toDetail(db: Database, row: DocumentRow): Promise<DocumentDetail> {
+export async function toDetail(db: Database | Transaction, row: DocumentRow): Promise<DocumentDetail> {
   const { lines, duplicateOf, flags } = await readDocumentFlags(db, row);
   const extraction = await findExtraction(db, row.id);
   return { ...base(row), fields: headerValues(row), sources: row.fieldSources, lineItems: lines.map(toLineItem), flags, duplicateOf, original: extraction?.result ?? null };
+}
+
+// one snapshot, so the revision always belongs to the values and lines next to it
+export async function readDocument(db: Database, workspaceId: string, id: string): Promise<DocumentDetail | null> {
+  return db.transaction(
+    async (tx) => {
+      const row = await findDocument(tx, workspaceId, id);
+      return row && toDetail(tx, row);
+    },
+    { isolationLevel: "repeatable read", accessMode: "read only" },
+  );
 }

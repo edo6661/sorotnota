@@ -17,6 +17,8 @@ export function formatMoney(minor: number, currency: Currency | null): string {
   return `${sign}${currency === "USD" ? "$" : ""}${group(units, ",")}.${cents}`;
 }
 
+// far longer than any printed amount; the patterns below get very slow on long text
+const MAX_TEXT = 100;
 const GROUPED = /^(?:0|[1-9]\d{0,2}(?:([.,])\d{3})?(?:\1\d{3})*)$/;
 
 function parseUnsigned(text: string): number | null {
@@ -41,6 +43,7 @@ function parseUnsigned(text: string): number | null {
 
 // reads "Rp 1.500.000,00", "1,500.00", "(25.00)", and "-5.000" as integer minor units; null when it is not one amount
 export function parseMoney(text: string): number | null {
+  if (text.length > MAX_TEXT) return null;
   let body = text.trim().replace(/^[-−]\s*(?=rp|idr|usd|\$)/i, "−").replace(/(?:rp\.?|idr|usd|us\$|\$)/gi, "").replace(/\s+/g, "");
   // Indonesian receipts print whole amounts as "1.500,-"; that dash is not a minus sign
   body = body.replace(/(?<=\d)[,.][-−–]+$/, "");
