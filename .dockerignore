@@ -1,0 +1,12 @@
+**
+!src
+!public
+!drizzle
+!scripts
+!messages
+!package.json
+!package-lock.json
+!next.config.ts
+!postcss.config.mjs
+!tsconfig.json
+**/.env*

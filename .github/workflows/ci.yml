@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: cp .env.example .env
+      - name: Start an empty database and storage
+        run: docker compose up -d --wait postgres storage
+      - name: Run all migrations against the empty database
+        run: npm run db:migrate
+      - name: Fail when the schema and migrations differ
+        run: npm run db:generate -- --name drift && git diff --exit-code drizzle && test -z "$(git status --porcelain drizzle)"
+      - run: npm test
+      - run: npm run build
+
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - name: Quickstart from empty volumes
+        run: docker compose up -d --build --wait web worker
+      - run: curl --fail --silent --show-error http://localhost:3040/api/v1/health
+      - run: docker compose exec -T worker node dist/check-queue.mjs
+      - if: failure()
+        run: docker compose logs --no-color --tail 200
