@@ -10,6 +10,11 @@ export function jakartaTime(instant: Date, hour: number): Date {
   return new Date(localMidnight - OFFSET_MS + hour * 3_600_000);
 }
 
+// "2026-12-26" on the Jakarta calendar
+export function jakartaDate(instant: Date): string {
+  return new Date(instant.getTime() + OFFSET_MS).toISOString().slice(0, 10);
+}
+
 export function nextJakartaMidnight(now: Date): Date {
   return new Date(jakartaTime(now, 0).getTime() + DAY_MS);
 }

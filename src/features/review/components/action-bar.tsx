@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { useErrorText } from "@/features/documents/components/error-text";
-import type { ApiError } from "@/lib/api-client";
+import { useExport } from "@/features/export/export-menu";
+import { toApiError, type ApiError } from "@/lib/api-client";
 import type { Change } from "@/shared/correct";
 import type { DocumentDetail } from "@/shared/documents";
 import type { Flag } from "@/shared/validation";
@@ -35,6 +36,8 @@ export function ActionBar({ session, snapshot, panel, busy, error, nextId, onApp
   const { document, save, kept } = snapshot;
   const focus = useRef<HTMLDivElement>(null);
   const kind = panel?.kind ?? null;
+  const exporting = useExport([document.id]);
+  const problem = error ?? (exporting.error ? toApiError(exporting.error) : null);
 
   // every panel starts at its safest useful button
   useEffect(() => {
@@ -44,9 +47,9 @@ export function ActionBar({ session, snapshot, panel, busy, error, nextId, onApp
   const closed = document.status !== "NEEDS_REVIEW";
   return (
     <div ref={focus} className="border-t bg-panel px-4 py-3">
-      {error ? (
+      {problem ? (
         <p role="alert" className="mb-2 text-stop">
-          {error.code === "INVALID_STATUS" ? t("statusChanged") : errorText(error)}
+          {problem.code === "INVALID_STATUS" ? t("statusChanged") : errorText(problem)}
         </p>
       ) : null}
       {kept.length > 0 && !closed ? <Kept session={session} document={document} changes={kept} /> : null}
@@ -57,6 +60,11 @@ export function ActionBar({ session, snapshot, panel, busy, error, nextId, onApp
           <p role="status" className="mr-auto max-sm:basis-full">
             {t(document.status === "APPROVED" ? "approved" : "rejected")}
           </p>
+          {document.status === "APPROVED" ? (
+            <Button pending={exporting.isPending} onClick={() => exporting.mutate("csv")}>
+              {t("exportCsv")}
+            </Button>
+          ) : null}
           <Button variant={kind === "decided" ? "secondary" : "primary"} pending={busy === "reopen"} onClick={() => onDecide("reopen")}>
             {t("reopen")}
           </Button>

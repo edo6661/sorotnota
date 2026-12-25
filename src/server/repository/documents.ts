@@ -47,6 +47,12 @@ export async function listDocuments(db: Database, options: { workspaceId: string
   return { rows: page.map(({ row }) => row), next: last ? { createdAt: last.createdAtText, id: last.row.id } : null };
 }
 
+// the requested documents in any status, or every approved one; oldest first
+export async function findForExport(tx: Transaction, workspaceId: string, ids: string[] | null): Promise<DocumentRow[]> {
+  const chosen = ids ? inArray(documents.id, ids) : eq(documents.status, "APPROVED");
+  return tx.select().from(documents).where(and(eq(documents.workspaceId, workspaceId), chosen)).orderBy(asc(documents.createdAt), asc(documents.id));
+}
+
 export async function countByStatus(db: Database, workspaceId: string): Promise<Record<DocumentStatus, number>> {
   const counts = Object.fromEntries(DOCUMENT_STATUSES.map((status) => [status, 0])) as Record<DocumentStatus, number>;
   const rows = await db.select({ status: documents.status, count: sql<number>`count(*)::int` }).from(documents).where(eq(documents.workspaceId, workspaceId)).groupBy(documents.status);

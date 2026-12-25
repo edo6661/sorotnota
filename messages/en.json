@@ -315,7 +315,8 @@
     "kept": "Your values that were not saved",
     "useAgain": "Use",
     "dropKept": "Dismiss",
-    "statusChanged": "The status changed in the meantime. This is the current state."
+    "statusChanged": "The status changed in the meantime. This is the current state.",
+    "exportCsv": "Export CSV"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -339,5 +340,15 @@
       "pan": "Move the page",
       "pages": "Previous or next page"
     }
+  },
+  "export": {
+    "export": "Export",
+    "nothingApproved": "Approve a document to export it.",
+    "approvedOnly": "{count, plural, one {# approved document} other {# approved documents}}. Approved documents only.",
+    "format": {
+      "csv": "CSV, one row per line item",
+      "json": "JSON"
+    },
+    "showNeedsReview": "Show documents that need review"
   }
 }

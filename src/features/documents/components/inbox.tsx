@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
+import { ExportError, ExportMenu, useExport } from "@/features/export/export-menu";
 import { toApiError } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import type { DocumentList, DocumentListItem } from "@/shared/documents";
@@ -36,6 +37,7 @@ export function Inbox() {
   const { data, error, isPending, isPlaceholderData, refetch, isRefetching } = useDocuments({ status, cursor });
   const { panelOpen, setPanelOpen, items: uploads } = useUploads();
   const retry = useRetryDocument();
+  const exporting = useExport();
   const [deleting, setDeleting] = useState<DocumentListItem | null>(null);
   const dragging = useDroppedFiles();
   useFinishedToasts(data);
@@ -49,11 +51,14 @@ export function Inbox() {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <h1 className="type-headline">{t("title")}</h1>
         {total > 0 ? <p className="text-muted">{t("documentCount", { count: total })}</p> : null}
-        {showPanel ? null : (
-          <Button variant="primary" className="ml-auto" onClick={() => setPanelOpen(true)}>
-            {t("upload")}
-          </Button>
-        )}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {total > 0 ? <ExportMenu approved={data?.counts.APPROVED ?? 0} run={exporting} /> : null}
+          {showPanel ? null : (
+            <Button variant="primary" onClick={() => setPanelOpen(true)}>
+              {t("upload")}
+            </Button>
+          )}
+        </div>
       </div>
 
       {showPanel ? (
@@ -70,6 +75,7 @@ export function Inbox() {
         </nav>
       ) : null}
 
+      <ExportError run={exporting} />
       {retry.error ? (
         <p role="alert" className="border-b bg-stop-tint px-4 py-2 text-stop">
           {t("retryFailed")} {errorText(toApiError(retry.error))}

@@ -315,7 +315,8 @@
     "kept": "Nilai Anda yang belum tersimpan",
     "useAgain": "Pakai",
     "dropKept": "Tutup",
-    "statusChanged": "Statusnya sudah berubah. Ini keadaan saat ini."
+    "statusChanged": "Statusnya sudah berubah. Ini keadaan saat ini.",
+    "exportCsv": "Ekspor CSV"
   },
   "shortcuts": {
     "title": "Pintasan keyboard",
@@ -339,5 +340,15 @@
       "pan": "Geser halaman",
       "pages": "Halaman sebelumnya atau berikutnya"
     }
+  },
+  "export": {
+    "export": "Ekspor",
+    "nothingApproved": "Setujui dokumen untuk mengekspornya.",
+    "approvedOnly": "{count, plural, other {# dokumen disetujui}}. Hanya dokumen yang disetujui.",
+    "format": {
+      "csv": "CSV, satu baris per barang",
+      "json": "JSON"
+    },
+    "showNeedsReview": "Lihat dokumen yang perlu ditinjau"
   }
 }
