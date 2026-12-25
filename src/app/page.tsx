@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { buttonClass } from "@/components/ui/button";
 import { FailureTable } from "@/features/accuracy/failure-table";
 import { FieldTable } from "@/features/accuracy/field-table";
 import { accuracyReport } from "@/features/accuracy/report";
@@ -11,6 +10,7 @@ import { SampleGallery } from "@/features/landing/sample-gallery";
 import { SourceDemo } from "@/features/landing/source-demo";
 import { Story } from "@/features/landing/story";
 import { OpenSampleButton } from "@/features/samples/open-sample-button";
+import { UploadLink } from "@/features/shell/upload-link";
 import { formatDate } from "@/lib/format";
 import { formatMoney } from "@/shared/money";
 import { gallery, readStory, STORY_KEY } from "./_landing/story-document";
@@ -39,9 +39,7 @@ export default async function HomePage() {
           <p className="type-prose mt-4">{t("landing.intro")}</p>
           <div className="mt-6 flex flex-wrap items-start gap-3">
             <OpenSampleButton sampleKey={STORY_KEY} label={t("samples.try")} variant="primary" />
-            <Link href="/inbox" className={buttonClass("secondary")}>
-              {t("landing.uploadOwn")}
-            </Link>
+            <UploadLink>{t("landing.uploadOwn")}</UploadLink>
           </div>
           <p className="mt-3 text-muted">{t("landing.noLogin")}</p>
         </div>

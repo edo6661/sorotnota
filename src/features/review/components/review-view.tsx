@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDocument } from "@/features/documents/api/documents";
@@ -22,6 +22,13 @@ export function ReviewView({ id }: { id: string }) {
   const t = useTranslations("document");
   const errorText = useErrorText();
   const { data: document, error, refetch, isRefetching } = useDocument(id);
+
+  const app = useTranslations("app");
+  const filename = document?.originalFilename;
+  // several open documents stay apart in the tab bar
+  useEffect(() => {
+    if (filename) window.document.title = `${filename} · ${app("name")}`;
+  }, [app, filename]);
 
   if (error && toApiError(error).code === "NOT_FOUND") {
     return (

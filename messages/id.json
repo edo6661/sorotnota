@@ -20,11 +20,11 @@
     "dismiss": "Tutup"
   },
   "landing": {
-    "headline": "Lihat asal setiap nilai di faktur Anda.",
+    "headline": "Lihat asal setiap nilainya.",
     "intro": "SorotNota membaca faktur atau struk, menunjukkan kata di dokumen yang menjadi asal setiap nilai, dan menandai hitungan yang tidak cocok. Anda memeriksa, memperbaiki, lalu mengekspornya.",
     "uploadOwn": "Unggah milik sendiri",
     "noLogin": "Tanpa akun. Contoh tetap berfungsi saat layanan AI sedang mati.",
-    "sampleDocument": "Dokumen contoh dengan data fiktif",
+    "sampleDocument": "Contoh fiktif. Pilih satu nilai untuk melihat sumbernya.",
     "demoAlt": "Struk dari toko fiktif. Total yang tercetak lebih besar daripada jumlah rinciannya.",
     "story": {
       "title": "Satu struk, dari tanda hingga berkas",
@@ -165,7 +165,7 @@
   },
   "notFound": {
     "title": "Tidak ditemukan",
-    "detail": "Dokumen ini tidak ada atau sudah dihapus saat reset harian.",
+    "detail": "Halaman ini tidak ada, atau dokumennya sudah dihapus saat reset harian.",
     "backToInbox": "Kembali ke kotak masuk"
   },
   "errorPage": {
@@ -271,7 +271,6 @@
     "data": "Data",
     "dataWithFlags": "Data ({count, plural, other {# tanda}})",
     "backTo": "Kembali ke {field}",
-    "flags": "{count, plural, =0 {Tidak ada tanda} other {# tanda}}",
     "previous": "Sebelumnya",
     "next": "Berikutnya",
     "previousFlag": "Tanda sebelumnya",
@@ -288,7 +287,8 @@
       "approve": "Disetujui",
       "reject": "Ditolak",
       "reopen": "Dibuka lagi"
-    }
+    },
+    "flagsToCheck": "{count, plural, other {# tanda:}}"
   },
   "viewer": {
     "label": "Dokumen",
@@ -350,8 +350,8 @@
   },
   "flag": {
     "level": {
-      "BLOCKING": "Wajib",
-      "WARNING": "Periksa"
+      "BLOCKING": "Wajib:",
+      "WARNING": "Periksa:"
     },
     "MISSING_REQUIRED": "{field} wajib ada sebelum menyetujui.",
     "TOTAL_MISMATCH": "Jumlah bagian {sum}, total tertulis {total}. Selisih: {difference}.",

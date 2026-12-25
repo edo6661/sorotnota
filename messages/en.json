@@ -20,11 +20,11 @@
     "dismiss": "Dismiss"
   },
   "landing": {
-    "headline": "See where every value on an invoice came from.",
+    "headline": "See where every value came from.",
     "intro": "SorotNota reads an invoice or receipt, points each value back to the words on the document, and flags what does not add up. You check it, correct it, and export it.",
     "uploadOwn": "Upload your own",
     "noLogin": "No account needed. The samples also work when the AI service is down.",
-    "sampleDocument": "Sample document with fictional data",
+    "sampleDocument": "Fictional sample. Select a value to see its source.",
     "demoAlt": "A receipt from a fictional shop. Its printed total is higher than its parts.",
     "story": {
       "title": "One receipt, from flag to file",
@@ -165,7 +165,7 @@
   },
   "notFound": {
     "title": "Not found",
-    "detail": "This document does not exist or was deleted at the daily reset.",
+    "detail": "This page does not exist, or its document was deleted at the daily reset.",
     "backToInbox": "Back to inbox"
   },
   "errorPage": {
@@ -271,7 +271,6 @@
     "data": "Data",
     "dataWithFlags": "Data ({count, plural, one {# flag} other {# flags}})",
     "backTo": "Back to {field}",
-    "flags": "{count, plural, =0 {No flags} one {# flag} other {# flags}}",
     "previous": "Prev",
     "next": "Next",
     "previousFlag": "Previous flag",
@@ -288,7 +287,8 @@
       "approve": "Approved",
       "reject": "Rejected",
       "reopen": "Reopened"
-    }
+    },
+    "flagsToCheck": "{count, plural, one {# flag:} other {# flags:}}"
   },
   "viewer": {
     "label": "Document",
@@ -350,8 +350,8 @@
   },
   "flag": {
     "level": {
-      "BLOCKING": "Required",
-      "WARNING": "Check"
+      "BLOCKING": "Required:",
+      "WARNING": "Check:"
     },
     "MISSING_REQUIRED": "{field} is required before you can approve.",
     "TOTAL_MISMATCH": "Parts add up to {sum}, total says {total}. Difference: {difference}.",

@@ -10,7 +10,7 @@ export function SampleGallery({ samples }: { samples: GallerySample[] }) {
   return (
     <ul className="mt-6 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {samples.map(({ key, documentType, currency, width, height }) => (
-        <li key={key} className="flex gap-4 sm:flex-col sm:justify-end">
+        <li key={key} className="flex gap-4 sm:flex-col">
           <Image
             src={`/samples/${key}.webp`}
             alt=""

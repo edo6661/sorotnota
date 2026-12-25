@@ -63,7 +63,7 @@ export function ValueInput({ path, shown, value, level, hasSource, hasMessage, l
     onBlur: () => void session.commit(path),
     onKeyDown,
     className: cn(
-      "type-value h-8 w-full min-w-0 rounded-control border bg-panel px-2 text-ink hover:border-ink pointer-coarse:h-11 pointer-coarse:text-base",
+      "type-value h-8 w-full min-w-0 rounded-control border bg-panel px-2 text-ink hover:border-ink pointer-coarse:h-11 pointer-coarse:text-[1rem]",
       cell && !level && !typing?.problem ? "border-transparent focus:border-control" : "border-control",
       (kind === "amount" || kind === "quantity") && "text-right",
       level === "BLOCKING" || typing?.problem ? "border-2 border-stop" : level === "WARNING" ? "border-warn" : null,

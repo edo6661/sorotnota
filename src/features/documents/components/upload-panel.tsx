@@ -71,7 +71,11 @@ export function UploadPanel({ closable }: { closable: boolean }) {
                 {t("unavailable")}
               </p>
               {/* the empty inbox already offers one */}
-              {closable ? <OpenSampleButton sampleKey="wrong-total-receipt" label={samples("try")} variant="primary" /> : null}
+              {closable ? (
+                <div className="flex flex-wrap">
+                  <OpenSampleButton sampleKey="wrong-total-receipt" label={samples("try")} variant="primary" />
+                </div>
+              ) : null}
             </>
           ) : left !== null ? (
             <p className="text-muted">{t("left", { count: left, limit: quota!.limit })}</p>

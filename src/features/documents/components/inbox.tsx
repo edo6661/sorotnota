@@ -12,7 +12,7 @@ import { toApiError } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import type { DocumentList, DocumentListItem } from "@/shared/documents";
 import { DOCUMENT_STATUSES, type DocumentStatus } from "@/shared/vocabulary";
-import { useDocuments, useRetryDocument } from "../api/documents";
+import { useDocuments, useQuota, useRetryDocument } from "../api/documents";
 import { useUploads } from "../upload-context";
 import { DeleteDialog } from "./delete-dialog";
 import { DocumentTable, DocumentTableSkeleton } from "./document-table";
@@ -67,7 +67,9 @@ export function Inbox() {
           {empty ? (
             <div className="mb-4">
               <p className="mb-3">{t("emptyLead")}</p>
-              <TrySample />
+              <div className="flex flex-wrap">
+                <TrySample />
+              </div>
             </div>
           ) : null}
           <UploadPanel closable={!empty} />
@@ -135,7 +137,9 @@ export function Inbox() {
 
 function TrySample() {
   const t = useTranslations("samples");
-  return <OpenSampleButton sampleKey="wrong-total-receipt" label={t("try")} />;
+  const { data: quota } = useQuota();
+  // the main way on when nothing can be uploaded
+  return <OpenSampleButton sampleKey="wrong-total-receipt" label={t("try")} variant={quota?.uploadsAvailable === false ? "primary" : "secondary"} />;
 }
 
 function EmptyFilter({ status }: { status: DocumentStatus }) {

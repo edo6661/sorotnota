@@ -12,6 +12,8 @@ import { PageImage } from "./page-image";
 export type StoryData = { values: HeaderValues; corrected: HeaderValues; marksOf: (key: HeaderFieldKey) => Box[]; csv: string[][]; aspect: number; image: string };
 
 const COLUMNS = ["vendor", "issue_date", "currency", "description", "line_total", "tax", "total"];
+// what a phone can show without scrolling sideways, with the corrected total in view
+const NARROW = new Set(["description", "line_total", "total"]);
 
 function Value({ label, note, children, warn = false }: { label: string; note: ReactNode; children: ReactNode; warn?: boolean }) {
   return (
@@ -31,7 +33,7 @@ export function Story({ story, warning }: { story: StoryData; warning: string })
   const { values, corrected, csv, marksOf, aspect, image } = story;
   const total = (minor: number | null) => formatMoney(minor ?? 0, values.currency);
   const [head = [], ...rows] = csv;
-  const picked = COLUMNS.map((name) => head.indexOf(name));
+  const picked = COLUMNS.map((name) => ({ index: head.indexOf(name), narrow: NARROW.has(name) ? null : "max-sm:hidden" }));
   const amounts = marksOf("total")[0]!;
   // from the subtotal down to the total, across the whole receipt
   const top = marksOf("subtotal")[0]!.y / 10_000 - 0.02;
@@ -68,16 +70,16 @@ export function Story({ story, warning }: { story: StoryData; warning: string })
           <table className="type-value w-full border-collapse whitespace-nowrap">
             <thead>
               <tr>
-                {picked.map((index) => (
-                  <th key={index} scope="col" className="type-label border-b px-2 py-1.5 text-left text-muted">{head[index]}</th>
+                {picked.map(({ index, narrow }) => (
+                  <th key={index} scope="col" className={cn("type-label border-b px-2 py-1.5 text-left text-muted", narrow)}>{head[index]}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {rows.map((row, line) => (
                 <tr key={line}>
-                  {picked.map((index) => (
-                    <td key={index} className="border-b px-2 py-1.5">{row[index]}</td>
+                  {picked.map(({ index, narrow }) => (
+                    <td key={index} className={cn("border-b px-2 py-1.5", narrow)}>{row[index]}</td>
                   ))}
                 </tr>
               ))}

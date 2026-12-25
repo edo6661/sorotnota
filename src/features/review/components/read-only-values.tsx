@@ -1,25 +1,37 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { Fragment } from "react";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import type { DocumentDetail } from "@/shared/documents";
 import type { FieldSource } from "@/shared/extraction";
 import { formatMoney } from "@/shared/money";
+import type { Flag } from "@/shared/validation";
+import { useValueText } from "../use-value-text";
+import { FieldMessage } from "./field-message";
 import { SourceNote, sourceState } from "./source-note";
 
 const HEADER = ["vendor", "documentNumber", "issueDate", "dueDate", "currency"] as const;
 const AMOUNTS = ["subtotal", "discount", "tax", "serviceCharge", "total"] as const;
 const LINE = ["description", "quantity", "unitPrice", "lineTotal"] as const;
 
-type Props = { document: DocumentDetail; active: string | null; onActivate: (path: string) => void; onShowSource: (path: string) => void };
+type Props = { document: DocumentDetail; flags: Flag[]; textOf: (flag: Flag) => string; active: string | null; onActivate: (path: string) => void; onShowSource: (path: string) => void };
 
 // each value is a button, so its source can be shown with the keyboard as well
-export function ReadOnlyValues({ document, active, onActivate, onShowSource }: Props) {
+export function ReadOnlyValues({ document, flags, textOf, active, onActivate, onShowSource }: Props) {
   const t = useTranslations("field");
   const locale = useLocale();
+  const valueText = useValueText(document.fields.currency);
   const { fields, sources, lineItems } = document;
   const money = (value: number | null) => (value === null ? null : formatMoney(value, fields.currency));
+
+  // a changed value never hides what was read first
+  const firstReading = (key: (typeof HEADER)[number] | (typeof AMOUNTS)[number]) => {
+    const original = document.original?.fields[key];
+    if (sources[key]?.origin !== "USER" || !original || original.value === fields[key]) return null;
+    return <p className="type-label px-1 text-muted">{t("aiRead", { value: original.raw !== null && original.value === null ? original.raw : valueText(key, original.value) })}</p>;
+  };
 
   const row = (key: (typeof HEADER)[number] | (typeof AMOUNTS)[number], text: string | null) => (
     <div key={key} className="grid grid-cols-[minmax(7rem,10rem)_minmax(0,1fr)] items-baseline gap-x-4 gap-y-0.5 px-4 py-1.5">
@@ -29,6 +41,10 @@ export function ReadOnlyValues({ document, active, onActivate, onShowSource }: P
       </dt>
       <dd>
         <Value path={key} name={t(key)} text={text} source={sources[key]} active={active === key} onActivate={onActivate} onShowSource={onShowSource} />
+        {firstReading(key)}
+        <div className="px-1">
+          <FieldMessage path={key} flags={flags.filter((flag) => flag.path === key)} textOf={textOf} />
+        </div>
       </dd>
     </div>
   );
@@ -51,7 +67,8 @@ export function ReadOnlyValues({ document, active, onActivate, onShowSource }: P
             </thead>
             <tbody>
               {lineItems.map((line, index) => (
-                <tr key={line.id} className="border-t">
+                <Fragment key={line.id}>
+                <tr className="border-t">
                   {LINE.map((key) => {
                     const path = `lineItems.${line.id}.${key}`;
                     const text = key === "unitPrice" || key === "lineTotal" ? money(line[key]) : line[key];
@@ -62,6 +79,18 @@ export function ReadOnlyValues({ document, active, onActivate, onShowSource }: P
                     );
                   })}
                 </tr>
+                {LINE.map((key) => {
+                  const path = `lineItems.${line.id}.${key}`;
+                  const own = flags.filter((flag) => flag.path === path);
+                  return own.length === 0 ? null : (
+                    <tr key={path}>
+                      <td colSpan={LINE.length} className="px-4 pb-1.5">
+                        <FieldMessage path={path} flags={own} textOf={textOf} />
+                      </td>
+                    </tr>
+                  );
+                })}
+                </Fragment>
               ))}
             </tbody>
           </table>

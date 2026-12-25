@@ -7,19 +7,19 @@ import { Button, type ButtonVariant } from "@/components/ui/button";
 import { useOpenSample } from "@/features/documents/api/documents";
 import { useErrorText } from "@/features/documents/components/error-text";
 import { toApiError } from "@/lib/api-client";
-import { cn } from "@/lib/cn";
 
-type Props = { sampleKey: string; label: string; describedBy?: string; variant?: ButtonVariant; className?: string };
+type Props = { sampleKey: string; label: string; describedBy?: string; variant?: ButtonVariant };
 
-export function OpenSampleButton({ sampleKey, label, describedBy, variant, className }: Props) {
+export function OpenSampleButton({ sampleKey, label, describedBy, variant }: Props) {
   const t = useTranslations("samples");
   const errorText = useErrorText();
   const router = useRouter();
   const open = useOpenSample();
   // stays busy until the review page is on screen
   const [leaving, startLeaving] = useTransition();
+  // the parent is a wrapping row, so an error takes the line below all of its buttons
   return (
-    <div className={cn("flex flex-col items-start gap-1.5", className)}>
+    <>
       <Button
         variant={variant}
         pending={open.isPending || leaving}
@@ -29,10 +29,10 @@ export function OpenSampleButton({ sampleKey, label, describedBy, variant, class
         {label}
       </Button>
       {open.error ? (
-        <p role="alert" className="max-w-[44ch] text-stop">
+        <p role="alert" className="order-last max-w-[60ch] basis-full text-stop">
           {t("openFailed")} {errorText(toApiError(open.error))}
         </p>
       ) : null}
-    </div>
+    </>
   );
 }

@@ -30,6 +30,13 @@ describe("mergeWords", () => {
   });
 });
 
+describe("mergeWords on uneven print", () => {
+  it("joins three words when the middle one sits lowest", () => {
+    const words = [{ x: 1000, y: 1000, w: 500, h: 200 }, { x: 1600, y: 1012, w: 500, h: 200 }, { x: 2200, y: 1004, w: 500, h: 200 }];
+    expect(mergeWords(words, 0.7)).toEqual([{ x: 1000, y: 1000, w: 1700, h: 212 }]);
+  });
+});
+
 describe("wordAt", () => {
   const words = [{ id: 0, text: "wide", x: 0, y: 0, w: 5000, h: 1000 }, { id: 1, text: "small", x: 100, y: 100, w: 300, h: 200 }];
   it("prefers the smallest word and allows a small margin", () => {

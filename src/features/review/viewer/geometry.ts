@@ -25,10 +25,10 @@ export function unrotatePoint({ x, y }: Point, rotation: Rotation): Point {
   return { x, y };
 }
 
-// neighbouring words of one line become one mark; `aspect` is page width / height
+// neighbouring words of one line become one mark; left to right, so a slightly lower word still joins both neighbours; `aspect` is page width / height
 export function mergeWords(words: Box[], aspect: number): Box[] {
   const marks: Box[] = [];
-  for (const { x, y, w, h } of [...words].sort((a, b) => a.y + a.h / 2 - (b.y + b.h / 2) || a.x - b.x)) {
+  for (const { x, y, w, h } of [...words].sort((a, b) => a.x - b.x)) {
     const near = marks.find((mark) => {
       const overlap = Math.min(mark.y + mark.h, y + h) - Math.max(mark.y, y);
       const gap = Math.max(x - (mark.x + mark.w), mark.x - (x + w));
@@ -45,7 +45,7 @@ export function mergeWords(words: Box[], aspect: number): Box[] {
     near.w = right - near.x;
     near.h = bottom - near.y;
   }
-  return marks;
+  return marks.sort((a, b) => a.y - b.y || a.x - b.x);
 }
 
 export function boundsOf(boxes: Box[]): Box | null {

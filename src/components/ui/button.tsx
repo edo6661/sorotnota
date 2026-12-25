@@ -15,7 +15,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
 export function buttonClass(variant: ButtonVariant = "secondary", className?: string): string {
   return cn(
     "type-body relative inline-flex h-8.5 shrink-0 items-center justify-center gap-2 rounded-control border px-3.5 font-[520] whitespace-nowrap pointer-coarse:h-11",
-    "disabled:border-line disabled:bg-desk disabled:text-muted disabled:no-underline aria-disabled:cursor-default",
+    "disabled:text-muted disabled:no-underline aria-disabled:cursor-default",
+    variant !== "quiet" && "disabled:border-line disabled:bg-desk",
     VARIANTS[variant],
     className,
   );

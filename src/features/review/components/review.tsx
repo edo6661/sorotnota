@@ -189,13 +189,13 @@ export function Review({ document }: { document: DocumentDetail }) {
   return (
     <ReviewContext value={context}>
       <ReviewBar document={current}>
-        {editable ? (
+        {editable && stops.length > 0 ? (
           <div className="flex items-center gap-1">
-            <span className="mr-1 whitespace-nowrap">{t("flags", { count: snapshot.flags.length })}</span>
-            <Button variant="quiet" className="px-2" disabled={stops.length === 0} aria-keyshortcuts="Shift+F8" aria-label={t("previousFlag")} onClick={() => goToFlag(-1)}>
+            <span className="mr-1 whitespace-nowrap">{t("flagsToCheck", { count: snapshot.flags.length })}</span>
+            <Button variant="quiet" className="px-2" aria-keyshortcuts="Shift+F8" aria-label={t("previousFlag")} onClick={() => goToFlag(-1)}>
               {t("previous")}
             </Button>
-            <Button variant="quiet" className="px-2" disabled={stops.length === 0} aria-keyshortcuts="F8" aria-label={t("nextFlag")} onClick={() => goToFlag(1)}>
+            <Button variant="quiet" className="px-2" aria-keyshortcuts="F8" aria-label={t("nextFlag")} onClick={() => goToFlag(1)}>
               {t("next")}
             </Button>
           </div>

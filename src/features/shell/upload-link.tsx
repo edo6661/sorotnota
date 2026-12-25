@@ -3,16 +3,22 @@
 import { FileUp } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { buttonClass } from "@/components/ui/button";
 import { useUploads } from "@/features/documents/upload-context";
 
-export function UploadLink() {
+// opens the inbox with its upload panel, also when documents are already there
+export function UploadLink({ className, children }: { className?: string; children?: ReactNode }) {
   const t = useTranslations("shell");
   const { setPanelOpen } = useUploads();
   return (
-    <Link href="/inbox" onClick={() => setPanelOpen(true)} className={buttonClass("secondary", "ml-1 max-sm:hidden")}>
-      <FileUp aria-hidden size={16} strokeWidth={1.75} />
-      {t("upload")}
+    <Link href="/inbox" onClick={() => setPanelOpen(true)} className={buttonClass("secondary", className)}>
+      {children ?? (
+        <>
+          <FileUp aria-hidden size={16} strokeWidth={1.75} />
+          {t("upload")}
+        </>
+      )}
     </Link>
   );
 }

@@ -29,7 +29,7 @@ export function LocaleSwitch() {
             startTransition(() => router.refresh());
           }}
           className={cn(
-            "type-label h-8 rounded-control px-2 pointer-coarse:h-11 pointer-coarse:px-3",
+            "type-label h-8 rounded-control px-2 pointer-coarse:h-11 pointer-coarse:min-w-11",
             locale === active ? "text-ink underline decoration-2 max-sm:hidden" : "text-muted hover:text-ink",
           )}
         >

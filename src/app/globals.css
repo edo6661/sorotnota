@@ -117,6 +117,13 @@
   --overlay-shadow: none;
 }
 
+/* too low or too narrow for two panes that scroll on their own */
+@custom-variant compact {
+  @media (height < 700px) or (width < 64rem) {
+    @slot;
+  }
+}
+
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *) {
     @slot;

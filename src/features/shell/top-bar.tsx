@@ -19,7 +19,7 @@ export async function TopBar() {
       <div className="ml-auto flex items-center sm:gap-1">
         <LocaleSwitch />
         <ThemeToggle />
-        <UploadLink />
+        <UploadLink className="ml-1 max-sm:hidden" />
       </div>
     </header>
   );

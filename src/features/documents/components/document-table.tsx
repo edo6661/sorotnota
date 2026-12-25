@@ -41,7 +41,7 @@ export function DocumentTable({ items, stale, ...actions }: { items: DocumentLis
         <tbody>
           {items.map((item) => (
             <tr key={item.id} className="hover:bg-desk">
-              <th scope="row" className={cn(CELL, "max-w-80 pl-4 text-left font-normal")}>
+              <th scope="row" className={cn(CELL, "max-w-80 pl-4 text-left font-normal max-lg:w-full max-lg:max-w-0")}>
                 <DocumentLink item={item} />
               </th>
               <td className={cn(CELL, "max-w-60 truncate max-lg:hidden")} title={item.vendor ?? undefined}>{item.vendor ?? <Empty />}</td>
@@ -89,7 +89,7 @@ function DocumentLink({ item }: { item: DocumentListItem }) {
   const t = useTranslations("inbox");
   return (
     <span className="flex min-w-0 items-baseline gap-2">
-      <Link href={`/documents/${item.id}`} title={item.originalFilename} className="truncate font-[520] hover:underline pointer-coarse:py-2">
+      <Link href={`/documents/${item.id}`} title={item.originalFilename} className="truncate font-[520] hover:underline pointer-coarse:py-3">
         {item.originalFilename}
       </Link>
       {item.source === "SAMPLE" ? <span className="type-label shrink-0 text-muted">{t("sample")}</span> : null}

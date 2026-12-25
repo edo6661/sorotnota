@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import type { AccuracyReport, MeasuredField, Tally } from "@/shared/accuracy";
 import type { LineFieldKey } from "@/shared/extraction";
 
-const HEAD = "type-label px-3 py-2 text-left font-[520] text-muted";
+const HEAD = "type-label px-3 py-2 max-sm:px-2 text-left font-[520] text-muted";
 
 export function useMeasuredLabel(): (field: MeasuredField) => string {
   const t = useTranslations();
@@ -16,12 +16,12 @@ export function useMeasuredLabel(): (field: MeasuredField) => string {
 function Score({ tally }: { tally: Tally }) {
   const t = useTranslations("accuracy");
   return (
-    <td className="px-3 py-2 text-right align-top">
+    <td className="px-3 py-2 max-sm:px-2 text-right align-top">
       {tally.printed === 0 ? (
         <span className="text-muted">{t("notPrinted")}</span>
       ) : (
         <span className="type-value whitespace-nowrap">
-          {t("percent", { value: tally.correct / tally.printed })} <span className="font-normal text-muted">{t("of", { correct: tally.correct, printed: tally.printed })}</span>
+          {t("percent", { value: tally.correct / tally.printed })} <span className="font-normal text-muted max-sm:block">{t("of", { correct: tally.correct, printed: tally.printed })}</span>
         </span>
       )}
       {tally.extra > 0 ? <span className="type-label block text-warn">{t("extra", { count: tally.extra })}</span> : null}
@@ -46,7 +46,7 @@ export function FieldTable({ report, only }: { report: AccuracyReport; only?: Me
       <tbody>
         {rows.map((row) => (
           <tr key={row.field} className="border-b">
-            <th scope="row" className="px-3 py-2 text-left align-top font-normal">{labelOf(row.field)}</th>
+            <th scope="row" className="px-3 py-2 max-sm:px-2 text-left align-top font-normal">{labelOf(row.field)}</th>
             <Score tally={row.digital} />
             <Score tally={row.image} />
           </tr>

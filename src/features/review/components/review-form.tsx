@@ -11,7 +11,7 @@ import { ReadOnlyValues } from "./read-only-values";
 
 type Props = { snapshot: Snapshot; active: string | null; onActivate: (path: string) => void; onShowSource: (path: string) => void; actions: ReactNode };
 
-// tall screens keep amounts and actions in view; on low screens only the actions stay
+// large screens keep amounts and actions in view; low or narrow ones scroll as one page and keep the actions
 export function ReviewForm({ snapshot, active, onActivate, onShowSource, actions }: Props) {
   const t = useTranslations("review");
   const flag = useTranslations("flag");
@@ -24,15 +24,15 @@ export function ReviewForm({ snapshot, active, onActivate, onShowSource, actions
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <ReadOnlyValues document={document} active={active} onActivate={onActivate} onShowSource={onShowSource} />
+          <ReadOnlyValues document={document} flags={flags} textOf={textOf} active={active} onActivate={onActivate} onShowSource={onShowSource} />
         </div>
         {actions}
       </div>
     );
   }
   return (
-    <form aria-label={t("form")} noValidate onSubmit={(event) => event.preventDefault()} className="flex min-h-0 flex-1 flex-col [@media(height<700px)]:block [@media(height<700px)]:overflow-y-auto">
-      <div className="min-h-0 flex-1 overflow-y-auto [@media(height<700px)]:overflow-visible">
+    <form aria-label={t("form")} noValidate onSubmit={(event) => event.preventDefault()} className="flex min-h-0 flex-1 flex-col compact:block compact:scroll-pb-24 compact:overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto compact:overflow-visible">
         {duplicate && document.duplicateOf ? (
           <p className="flex gap-1.5 bg-warn-tint px-4 py-2 text-warn">
             <LevelIcon level="WARNING" />
@@ -53,7 +53,7 @@ export function ReviewForm({ snapshot, active, onActivate, onShowSource, actions
         </div>
         <LineTable {...shared} deleted={deleted} />
       </div>
-      <div className="grid max-h-[45%] shrink-0 grid-cols-2 gap-x-4 gap-y-2 overflow-y-auto border-t px-4 py-3 [@media(height<700px)]:max-h-none">
+      <div className="grid max-h-[45%] shrink-0 grid-cols-2 gap-x-4 gap-y-2 overflow-y-auto max-sm:grid-cols-1 border-t px-4 py-3 compact:max-h-none">
         <HeaderField name="subtotal" {...shared} />
         <HeaderField name="discount" {...shared} />
         <HeaderField name="tax" {...shared} />
@@ -61,7 +61,7 @@ export function ReviewForm({ snapshot, active, onActivate, onShowSource, actions
         <HeaderField name="taxIncluded" {...shared} />
         <HeaderField name="total" {...shared} />
       </div>
-      <div className="shrink-0 [@media(height<700px)]:sticky [@media(height<700px)]:bottom-0">{actions}</div>
+      <div className="shrink-0 compact:sticky compact:bottom-0">{actions}</div>
     </form>
   );
 }

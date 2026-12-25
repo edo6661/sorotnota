@@ -9,7 +9,7 @@ import type { HeaderFieldKey } from "@/shared/extraction";
 import { formatMoney } from "@/shared/money";
 import type { Flag } from "@/shared/validation";
 import { kindOf } from "../fields";
-import { messageId, useReview } from "../review-context";
+import { messageId, useIsActive, useReview } from "../review-context";
 import { useValueText } from "../use-value-text";
 import { FieldMessage } from "./field-message";
 import { SourceNote, sourceState } from "./source-note";
@@ -35,7 +35,7 @@ export function HeaderField({ name, document, flags, textOf, className }: Props)
   const ambiguous = source?.origin === "AI" && source.candidates.length === 2;
 
   const label = (
-    <label htmlFor={id} className="font-[520]">
+    <label htmlFor={id} className={cn("font-[520]", isBoolean && "inline-flex items-center pointer-coarse:min-h-11")}>
       {t(name)}
     </label>
   );
@@ -58,10 +58,12 @@ export function HeaderField({ name, document, flags, textOf, className }: Props)
         ) : null}
       </div>
       {isBoolean ? null : ambiguous ? (
-        <DateChoice id={id} path={name} candidates={source.candidates} />
+        <DateChoice id={id} path={name} blocking={level === "BLOCKING"} candidates={source.candidates} />
       ) : (
         <ValueInput id={id} path={name} value={value} shown={typeof value === "number" ? formatMoney(value, document.fields.currency) : String(value ?? "")} level={level} hasSource={hasSource} hasMessage={own.length > 0} required={REQUIRED.has(name)} />
       )}
+      {/* the browser chooses the order of day and month in a date input, so the month name settles it */}
+      {kindOf(name) === "date" && typeof value === "string" ? <p className="type-label mt-1 text-muted">{valueText(name, value)}</p> : null}
       <FieldMessage path={name} flags={own} textOf={textOf} />
       {restorable ? (
         <p className="type-label mt-1 flex flex-wrap items-center gap-x-2 text-muted">
@@ -93,20 +95,21 @@ function Checkbox({ id, path, checked }: { id: string; path: string; checked: bo
         event.preventDefault();
         goNext(path);
       }}
-      className="size-4 accent-action"
+      className="size-4 accent-action pointer-coarse:size-6"
     />
   );
 }
 
 // the document can be read two ways, so nothing is chosen in advance
-function DateChoice({ id, path, candidates }: { id: string; path: string; candidates: string[] }) {
+function DateChoice({ id, path, blocking, candidates }: { id: string; path: string; blocking: boolean; candidates: string[] }) {
   const t = useTranslations("field");
   const { session, goNext } = useReview();
+  const active = useIsActive(path);
   const valueText = useValueText(null);
   const [other, setOther] = useState(false);
   if (other) return <ValueInput id={id} path={path} value={null} shown="" level="WARNING" hasSource hasMessage />;
   return (
-    <div role="radiogroup" aria-label={t(path === "dueDate" ? "dueDate" : "issueDate")} aria-describedby={messageId(path)} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-control border border-warn px-2 py-1">
+    <div role="radiogroup" aria-label={t(path === "dueDate" ? "dueDate" : "issueDate")} aria-describedby={messageId(path)} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 rounded-control border px-2 py-1", blocking ? "border-2 border-stop" : "border-warn", active && "bg-source text-source-ink")}>
       {candidates.map((date, index) => (
         <label key={date} className="inline-flex min-h-6 items-center gap-2 pointer-coarse:min-h-11">
           <input
@@ -114,7 +117,7 @@ function DateChoice({ id, path, candidates }: { id: string; path: string; candid
             type="radio"
             name={`choice-${path}`}
             data-field={index === 0 ? path : undefined}
-            className="size-4 accent-action"
+            className="size-4 accent-action pointer-coarse:size-6"
             checked={false}
             onFocus={() => session.activate(path)}
             onChange={() => {
