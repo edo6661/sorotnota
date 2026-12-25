@@ -16,6 +16,7 @@ export async function createTestApp(env: Record<string, string> = {}): Promise<T
     DATABASE_URL: test.url,
     IP_HASH_SECRET: "test-secret-test-secret-test-secret",
     TRUSTED_IP_HEADER: "x-test-ip",
+    AI_PROVIDER: "mock",
     ...env,
   };
   for (const [key, value] of Object.entries(values)) vi.stubEnv(key, value);
@@ -23,6 +24,8 @@ export async function createTestApp(env: Record<string, string> = {}): Promise<T
     ...test,
     async close() {
       const { getPool } = await import("@/server/db/client");
+      const { getBoss } = await import("@/server/queue/sender");
+      await (await getBoss()).stop({ graceful: false, close: false });
       await getPool().end();
       vi.unstubAllEnvs();
       await test.drop();

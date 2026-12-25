@@ -2,14 +2,16 @@ import { createServer } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
 import { EnvError, getEnv } from "@/server/config/env";
 import { log } from "@/server/log";
-import { startWorker, type WorkerRuntime } from "./runtime";
+import { createS3Storage } from "@/server/storage/s3";
+import { DocumentFailure } from "./process-document";
+import { startWorker, type WorkerOptions, type WorkerRuntime } from "./runtime";
 
 const MAX_BACKOFF_MS = 30_000;
 
-async function startWithBackoff(databaseUrl: string, isStopping: () => boolean): Promise<WorkerRuntime | null> {
+async function startWithBackoff(options: WorkerOptions, isStopping: () => boolean): Promise<WorkerRuntime | null> {
   for (let delay = 1_000; !isStopping(); delay = Math.min(delay * 2, MAX_BACKOFF_MS)) {
     try {
-      return await startWorker({ databaseUrl });
+      return await startWorker(options);
     } catch (error) {
       log.error("worker could not start, retrying", error, { delayMs: delay });
       await sleep(delay);
@@ -47,7 +49,15 @@ async function main() {
   process.on("SIGTERM", () => void shutdown("SIGTERM"));
   process.on("SIGINT", () => void shutdown("SIGINT"));
 
-  runtime = await startWithBackoff(env.DATABASE_URL, () => stopping);
+  runtime = await startWithBackoff(
+    {
+      databaseUrl: env.DATABASE_URL,
+      storage: createS3Storage(env),
+      // reading documents arrives with the extraction pipeline
+      read: () => Promise.reject(new DocumentFailure("AI_UNAVAILABLE")),
+    },
+    () => stopping,
+  );
 }
 
 main().catch((error: unknown) => {

@@ -23,6 +23,22 @@ export function fail(error: AppError): Response {
   });
 }
 
+type FileInit = { contentType: string; filename: string; size?: number; disposition: "inline" | "attachment" };
+
+export function fileResponse(body: BodyInit, init: FileInit): Response {
+  const ascii = init.filename.replace(/[^\x20-\x7e]|["\\%]/g, "_");
+  const encoded = encodeURIComponent(init.filename).replace(/['()*]/g, (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`);
+  return new Response(body, {
+    headers: {
+      ...NO_STORE,
+      "Content-Type": init.contentType,
+      "Content-Disposition": `${init.disposition}; filename="${ascii}"; filename*=UTF-8''${encoded}`,
+      "X-Content-Type-Options": "nosniff",
+      ...(init.size === undefined ? {} : { "Content-Length": String(init.size) }),
+    },
+  });
+}
+
 export function handle<A extends unknown[]>(handler: (...args: A) => Promise<Response>) {
   return async (...args: A): Promise<Response> => {
     try {

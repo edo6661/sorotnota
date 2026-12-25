@@ -1,21 +1,37 @@
 import type { Job } from "pg-boss";
-import { createPool, isDatabaseUp } from "@/server/db/client";
+import { createDatabase, createPool, isDatabaseUp } from "@/server/db/client";
 import { log } from "@/server/log";
 import { createBoss } from "@/server/queue/boss";
-import { SYSTEM_CHECK } from "@/server/queue/queues";
+import type { ProcessDocumentJob } from "@/server/queue/process-document";
+import { FILE_CLEANUP, PROCESS_DOCUMENT, PROCESS_DOCUMENT_FAILED, SYSTEM_CHECK } from "@/server/queue/queues";
+import { deletePendingFiles } from "@/server/repository/file-deletions";
+import { failAttempt } from "@/server/repository/processing";
+import type { ObjectStorage } from "@/server/storage/object-storage";
+import { processDocument, type DocumentReader } from "./process-document";
 
 const SHUTDOWN_TIMEOUT_MS = 30_000;
 
+export type WorkerOptions = { databaseUrl: string; storage: ObjectStorage; read: DocumentReader; concurrency?: number };
 export type WorkerRuntime = { isReady: () => Promise<boolean>; stop: () => Promise<void> };
 
-export async function startWorker(options: { databaseUrl: string }): Promise<WorkerRuntime> {
+export async function startWorker(options: WorkerOptions): Promise<WorkerRuntime> {
   const pool = createPool(options.databaseUrl);
+  const db = createDatabase(pool);
   const boss = createBoss(pool, "worker");
   let running = false;
 
+  // batches hold one job, so every job succeeds or fails on its own
+  const single = <T extends object, R>(run: (data: T, signal: AbortSignal) => Promise<R>) => async ([job]: Job<T>[]) => (job ? run(job.data, job.signal) : undefined);
+
   try {
     await boss.start();
-    await boss.work(SYSTEM_CHECK, { pollingIntervalSeconds: 1 }, async ([job]: Job<{ nonce: string }>[]) => ({ nonce: job?.data.nonce, handled: true }));
+    await boss.work(SYSTEM_CHECK, { pollingIntervalSeconds: 1 }, single(async ({ nonce }: { nonce: string }) => ({ nonce, handled: true })));
+    await boss.work(PROCESS_DOCUMENT, { pollingIntervalSeconds: 1, localConcurrency: options.concurrency ?? 1 }, single((job: ProcessDocumentJob, signal) => processDocument(db, options.read, job, signal)));
+    await boss.work(PROCESS_DOCUMENT_FAILED, { pollingIntervalSeconds: 2 }, single(async (job: ProcessDocumentJob) => {
+      if (await failAttempt(db, job)) log.warn("document gave up after every retry", { documentId: job.documentId });
+    }));
+    await boss.work(FILE_CLEANUP, { pollingIntervalSeconds: 5 }, single(() => deletePendingFiles(db, options.storage)));
+    await boss.schedule(FILE_CLEANUP, "* * * * *");
   } catch (error) {
     // the caller retries with a new runtime, so leave nothing of this one behind
     await boss.stop({ graceful: false, close: false }).catch(() => undefined);

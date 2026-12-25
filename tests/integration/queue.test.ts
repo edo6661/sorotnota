@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { PgBoss } from "pg-boss";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { workspaces } from "@/server/db/schema";
-import { createBoss } from "@/server/queue/boss";
+import { createBoss, setupQueues } from "@/server/queue/boss";
 import { SYSTEM_CHECK } from "@/server/queue/queues";
 import { enqueueSystemCheck, waitForSystemCheck } from "@/server/queue/system-check";
 import { startWorker, type WorkerRuntime } from "@/worker/runtime";
@@ -26,6 +26,10 @@ afterAll(async () => {
 
 const tokenHash = () => randomUUID().replaceAll("-", "").repeat(2);
 
+it("can set up the queues again on every deploy", async () => {
+  await expect(setupQueues(test.pool)).resolves.toBeUndefined();
+});
+
 it("leaves no job when the transaction rolls back", async () => {
   const hash = tokenHash();
   await expect(
@@ -47,7 +51,7 @@ it("commits the row and its job together, and the worker returns a result", asyn
   });
   expect(await test.db.select().from(workspaces).where(eq(workspaces.tokenHash, hash))).toHaveLength(1);
 
-  worker = await startWorker({ databaseUrl: test.url });
+  worker = await startWorker({ databaseUrl: test.url, read: vi.fn(), storage: { put: vi.fn(), get: vi.fn(), delete: vi.fn() } });
   expect(await worker.isReady()).toBe(true);
   await expect(waitForSystemCheck(boss, id, 15_000)).resolves.toEqual({ nonce: "committed", handled: true });
 });

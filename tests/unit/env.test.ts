@@ -34,6 +34,10 @@ describe("parseEnv", () => {
     expect(parseEnv({ ...local, APP_ENV: "local" }).APP_ORIGIN).toBe("http://localhost:3040");
   });
 
+  it("refuses the mock reader in production", () => {
+    expect(() => parseEnv({ ...production, AI_PROVIDER: "mock" })).toThrow("AI_PROVIDER");
+  });
+
   it("never prints a value", () => {
     expect(() => parseEnv({ ...production, APP_ORIGIN: "https://example.test/path-secret" })).toThrow(expect.not.objectContaining({ message: expect.stringContaining("path-secret") }));
   });
