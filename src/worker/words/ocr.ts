@@ -5,7 +5,7 @@ import path from "node:path";
 import { createWorker, OEM, type Worker } from "tesseract.js";
 import type { RawWord } from "./types";
 
-const PAGE_TIMEOUT_MS = 90_000;
+const PAGE_TIMEOUT_MS = 60_000;
 // the engine keeps its peak memory until it ends, so it is replaced regularly and when idle
 const PAGES_PER_ENGINE = 25;
 const IDLE_MS = 60_000;

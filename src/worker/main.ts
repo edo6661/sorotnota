@@ -1,9 +1,11 @@
 import { createServer } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
 import { EnvError, getEnv } from "@/server/config/env";
+import { quotaLimits } from "@/server/http/limits";
 import { log } from "@/server/log";
 import { createS3Storage } from "@/server/storage/s3";
-import { createReader } from "./read-document";
+import { createProvider } from "./extraction/create-provider";
+import { createReader } from "./reader";
 import { startWorker, type WorkerOptions, type WorkerRuntime } from "./runtime";
 import { createOcr } from "./words/ocr";
 
@@ -25,6 +27,7 @@ async function main() {
   const env = getEnv();
   const storage = createS3Storage(env);
   const ocr = createOcr();
+  const provider = createProvider(env);
   let runtime: WorkerRuntime | null = null;
   let stopping = false;
 
@@ -54,7 +57,7 @@ async function main() {
   process.on("SIGINT", () => void shutdown("SIGINT"));
 
   runtime = await startWithBackoff(
-    { databaseUrl: env.DATABASE_URL, storage, read: createReader({ storage, ocr }) },
+    { databaseUrl: env.DATABASE_URL, storage, read: (db) => createReader({ db, storage, ocr, provider, quota: quotaLimits() }) },
     () => stopping,
   );
 }

@@ -29,8 +29,11 @@ const schema = z
     QUOTA_WORKSPACE_PER_DAY: z.coerce.number().int().min(0).default(10),
     QUOTA_IP_PER_DAY: z.coerce.number().int().min(0).default(20),
     QUOTA_TOTAL_PER_DAY: z.coerce.number().int().min(0).default(100),
-    // off: uploads answer 503, samples still work; mock: fixed local reader, never in production
-    AI_PROVIDER: z.enum(["off", "mock"]).default("off"),
+    // off: uploads answer 503, samples still work; mock: fixed local rules, never in production
+    AI_PROVIDER: z.enum(["off", "mock", "gemini"]).default("off"),
+    // only the worker gets the key
+    GEMINI_API_KEY: z.string().min(1).optional(),
+    GEMINI_MODEL: z.string().min(1).max(64).default("gemini-3.5-flash-lite"),
     WORKER_HEALTH_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   })
   .superRefine((env, ctx) => {

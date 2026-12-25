@@ -13,6 +13,7 @@ export const QUEUES: Queue[] = [
   { name: SYSTEM_CHECK, retryLimit: 2, retryDelay: 1, expireInSeconds: 30, retentionSeconds: HOUR, deleteAfterSeconds: HOUR },
   // retries for hours, because nothing else ends a document whose run was lost
   { name: PROCESS_DOCUMENT_FAILED, retryLimit: 100, retryDelay: 5, retryBackoff: true, retryDelayMax: 300, expireInSeconds: 60, deleteAfterSeconds: 24 * HOUR },
-  { name: PROCESS_DOCUMENT, retryLimit: 2, retryDelay: 5, retryBackoff: true, expireInSeconds: 300, deleteAfterSeconds: 24 * HOUR, deadLetter: PROCESS_DOCUMENT_FAILED },
+  // five OCR pages and three AI calls fit into this time
+  { name: PROCESS_DOCUMENT, retryLimit: 2, retryDelay: 5, retryBackoff: true, expireInSeconds: 600, deleteAfterSeconds: 24 * HOUR, deadLetter: PROCESS_DOCUMENT_FAILED },
   { name: FILE_CLEANUP, policy: "singleton", retryLimit: 0, expireInSeconds: 120, retentionSeconds: HOUR, deleteAfterSeconds: HOUR },
 ];

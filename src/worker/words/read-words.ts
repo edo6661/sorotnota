@@ -4,7 +4,7 @@ import { prepareImage } from "./image";
 import { normalizePages } from "./normalize";
 import type { Ocr } from "./ocr";
 import { isUsableText, openPdf, readTextLayer } from "./pdf";
-import { MAX_WORDS, type RawPage, type ReadWords } from "./types";
+import { MAX_CHARACTERS, MAX_WORDS, type RawPage, type ReadWords } from "./types";
 
 async function readImage(bytes: Uint8Array, ocr: Ocr, signal: AbortSignal): Promise<RawPage> {
   const { png, width, height, scale } = await prepareImage(bytes);
@@ -49,6 +49,7 @@ export async function readWords(file: { bytes: Uint8Array; mimeType: MimeType },
   const normalized = normalizePages(pages);
   const count = normalized.reduce((sum, page) => sum + page.words.length, 0);
   if (count === 0) throw new DocumentFailure("UNREADABLE_DOCUMENT");
-  if (count > MAX_WORDS) throw new DocumentFailure("TOO_MUCH_CONTENT");
+  const characters = normalized.reduce((sum, page) => sum + page.words.reduce((length, word) => length + word.text.length, 0), 0);
+  if (count > MAX_WORDS || characters > MAX_CHARACTERS) throw new DocumentFailure("TOO_MUCH_CONTENT");
   return { pages: normalized, wordSource: source };
 }

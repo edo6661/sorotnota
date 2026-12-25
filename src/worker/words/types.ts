@@ -10,3 +10,5 @@ export type WordPage = { pageNumber: number; width: number; height: number; word
 export type ReadWords = { pages: WordPage[]; wordSource: WordSource };
 
 export const MAX_WORDS = 6_000;
+// a few endless words cost as much as many short ones
+export const MAX_CHARACTERS = 60_000;
