@@ -3,7 +3,7 @@ import { log } from "@/server/log";
 import type { ExtractionResult } from "@/shared/extraction";
 import { MAX_LINE_ITEMS } from "@/shared/documents";
 import { DocumentFailure } from "../process-document";
-import type { WordPage } from "../words/types";
+import type { PagePicture, WordPage } from "../words/types";
 import { groundExtraction } from "./ground";
 import type { ExtractionProvider } from "./provider";
 import { aiExtractionSchema } from "./schema";
@@ -15,8 +15,8 @@ const RETRY_DELAYS_MS = [1_000, 4_000];
 export type Extracted = { result: ExtractionResult; inputTokens: number; outputTokens: number };
 
 // `pay` runs before every call and throws when the quota is used up or the run is over
-export async function extract(options: { provider: ExtractionProvider; pages: WordPage[]; pay: () => Promise<void>; signal: AbortSignal; delays?: number[] }): Promise<Extracted> {
-  const { provider, pages, pay, signal, delays = RETRY_DELAYS_MS } = options;
+export async function extract(options: { provider: ExtractionProvider; pages: WordPage[]; pictures: PagePicture[]; pay: () => Promise<void>; signal: AbortSignal; delays?: number[] }): Promise<Extracted> {
+  const { provider, pages, pictures, pay, signal, delays = RETRY_DELAYS_MS } = options;
   let inputTokens = 0;
   let outputTokens = 0;
   for (let call = 1; call <= MAX_CALLS; call++) {
@@ -24,7 +24,7 @@ export async function extract(options: { provider: ExtractionProvider; pages: Wo
     await pay();
     let data: unknown;
     try {
-      const answer = await provider.extract(pages, AbortSignal.any([signal, AbortSignal.timeout(CALL_TIMEOUT_MS)]));
+      const answer = await provider.extract(pages, pictures, AbortSignal.any([signal, AbortSignal.timeout(CALL_TIMEOUT_MS)]));
       inputTokens += answer.inputTokens;
       outputTokens += answer.outputTokens;
       data = answer.data;

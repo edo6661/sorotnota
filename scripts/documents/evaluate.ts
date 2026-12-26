@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { getEnv } from "@/server/config/env";
 import { inspectFile } from "@/server/files/inspect";
 import type { TestDocument } from "@/shared/accuracy";
@@ -16,6 +17,8 @@ import { checkDocument, summarize, type ScoredDocument } from "./score";
 // USD per million tokens from the official price page; a model without a price cannot be published
 const PRICES: Record<string, { input: number; output: number }> = { "gemini-3.5-flash-lite": { input: 0.3, output: 2.5 } };
 const MOCK = "mock-rules";
+// a free key allows about 15 calls a minute; waiting happens outside the measured time
+const CALL_INTERVAL_MS = 4_500;
 
 const provider = createProvider(getEnv());
 if (!provider) throw new Error("AI_PROVIDER must be mock or gemini");
@@ -26,17 +29,20 @@ const documents = JSON.parse(await readFile("evaluation/dataset.json", "utf8")) 
 const ocr = createOcr();
 const signal = new AbortController().signal;
 const scored: ScoredDocument[] = [];
+let nextStart = 0;
 try {
   for (const { key, file, capture, synthetic, truth } of documents) {
     const bytes = new Uint8Array(await readFile(path.join("evaluation/files", file)));
+    if (provider.model !== MOCK) await sleep(Math.max(0, nextStart - performance.now()));
+    nextStart = performance.now() + CALL_INTERVAL_MS;
     const startedAt = performance.now();
     let result: ExtractionResult | null = null;
     let reason: string | undefined;
     let tokens = { inputTokens: 0, outputTokens: 0 };
     try {
       const { mimeType } = await inspectFile(bytes);
-      const { pages } = await readWords({ bytes, mimeType }, ocr, signal);
-      const extracted = await extract({ provider, pages, pay: async () => {}, signal });
+      const { pages, pictures } = await readWords({ bytes, mimeType }, ocr, signal);
+      const extracted = await extract({ provider, pages, pictures, pay: async () => {}, signal });
       result = extracted.result;
       tokens = { inputTokens: extracted.inputTokens, outputTokens: extracted.outputTokens };
     } catch (error) {

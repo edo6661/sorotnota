@@ -4,7 +4,7 @@ SorotNota reads an invoice or receipt, points each value back to the words on th
 
 ![The review screen: the total on a receipt is highlighted next to its field, with a warning that the parts do not add up](docs/screenshots/review.webp)
 
-**Status:** the app is complete and runs locally. It is not deployed yet, and its accuracy has not been measured yet. The stored results of the samples currently come from the rule-based `mock` provider, not from the AI model.
+**Status:** the app is complete and runs locally. It is not deployed yet. The accuracy numbers and the stored results of the samples come from the real model, `gemini-3.5-flash-lite`.
 
 ## What it does
 
@@ -35,12 +35,12 @@ flowchart LR
   P -->|job| K[Worker]
   S --> K
   K -->|words and boxes| O[PDF text layer<br/>or Tesseract OCR]
-  K -->|numbered words| G[Gemini]
+  K -->|numbered words,<br/>pictures of OCR pages| G[Gemini]
   G -->|values and word numbers| K
   K -->|checked values| P
 ```
 
-The model never returns coordinates or a confidence score. It names word numbers, and code checks that those words contain the value. The main decisions are written down in [docs/adr](docs/adr).
+The model never returns coordinates or a confidence score. It names word numbers, and code checks that those words contain the value. A photo or scan is also sent as a picture, because OCR misreads many phone photos; a PDF page with a usable text layer is not. The main decisions are written down in [docs/adr](docs/adr).
 
 | Part | Built with |
 | :--- | :--- |
@@ -93,7 +93,11 @@ The tests cover what must not go wrong: money and number parsing, matching value
 
 ## Accuracy
 
-`npm run eval` runs the real model over 44 synthetic documents with known answers and writes `evaluation/results.json`, which the `/accuracy` page shows, failures included. No result is published until that run is done with the real model. The mock provider can only write a private report.
+`npm run eval` runs the real model over 44 synthetic documents with known answers and writes `evaluation/results.json`, which the `/accuracy` page shows, failures included. The mock provider can only write a private report.
+
+In the run of 26 December 2026, 42 of the 44 documents needed no correction and every total was right. These documents are drawn, so they are cleaner than daily life.
+
+As a second check, 36 photos of real Indonesian receipts from the public [CORD v2](https://huggingface.co/datasets/naver-clova-ix/cord-v2) dataset (CC BY 4.0) were read with the same code. The total was right on 34 of the 35 photos whose answer key has one; one photo could not be read at all. On 25 of the 35 photos that were read, the total could also be marked on the photo. The rules for the model were improved while looking at these photos, so new photos may do worse. The photos are not in this repository.
 
 ## Deploy
 
@@ -110,7 +114,8 @@ The deploy workflow does nothing until these exist:
 ## Limits
 
 - Files up to 10 MB and 5 pages; PDF, JPG, and PNG; IDR and USD.
-- Test documents are synthetic. Results on real, crumpled receipts are unknown until they are measured.
+- On a phone photo a value can be right although its words cannot be marked, because OCR misread them. The app says so.
+- A photo on which OCR finds no word at all is refused.
 - One worker reads one document at a time.
 - No accounts: a workspace lives in one browser and is deleted daily at 03:00 WIB.
 

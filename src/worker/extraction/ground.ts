@@ -69,18 +69,19 @@ export function groundExtraction(ai: AiExtraction, pages: WordPage[], documentTy
   const text = (field: AiField, maxLength: number) => check(field, (raw) => normalizeText(raw, maxLength) ?? undefined, (value, source) => comparable(value) !== "" && comparable(value) === comparable(source), true);
 
   function amount(raw: string, signed: boolean): number | undefined {
-    if (!/^-?\d{1,15}(\.\d{1,2})?$/.test(raw.trim())) return undefined;
-    const [whole = "", cents = ""] = raw.trim().replace("-", "").split(".");
-    const minor = Number(whole) * 100 + Number(cents.padEnd(2, "0"));
-    if (minor > MAX_AMOUNT_MINOR) return undefined;
-    if (!raw.trim().startsWith("-") || minor === 0) return minor;
-    return signed ? -minor : undefined;
+    // the model copies the print, because it makes mistakes when it rewrites "450.000"; parseMoney refuses anything unclear
+    const minor = parseMoney(raw);
+    // fuel and unit prices such as "$3.499" have three decimals, which look like Indonesian thousands
+    if (ai.currency.value === "USD" && /^\D*\d+\.\d{3}\D*$/.test(raw)) return undefined;
+    if (minor === null || minor > MAX_AMOUNT_MINOR || (minor < 0 && !signed)) return undefined;
+    return minor;
   }
   // two numbers side by side must never read as one larger amount
   const amountIn = (source: string, words: Word[]) => (oneNumber(words) ? parseMoney(source.replace(/(?<=\d)[.,;:]$/, "")) : null);
+  const positive = (minor: number | undefined) => minor && Math.abs(minor);
   // a discount is stored as a positive amount but often printed with a minus sign
   const headerMoney = (field: AiField, ignoreSign = false) =>
-    check(field, (raw) => amount(raw, false), (value, source, words) => {
+    check(field, (raw) => (ignoreSign ? positive(amount(raw, true)) : amount(raw, false)), (value, source, words) => {
       const found = amountIn(source, words);
       return found !== null && (ignoreSign ? Math.abs(found) : found) === value;
     });
@@ -96,7 +97,9 @@ export function groundExtraction(ai: AiExtraction, pages: WordPage[], documentTy
       return readings.size === 1 && readings.has(value);
     });
 
-  function date(field: AiField): ExtractedField {
+  function date(answer: AiField): ExtractedField {
+    // models often list the words as year, month, day; which words they are matters, not the order
+    const field = { ...answer, wordIds: answer.wordIds.toSorted((a, b) => a - b) };
     const result = check(field, (raw) => (isIsoDate(raw.trim()) ? raw.trim() : undefined), (value, source) => parseDates(source).includes(value));
     const words = printed(field.wordIds);
     const readings = words === null ? [] : parseDates(read(words));

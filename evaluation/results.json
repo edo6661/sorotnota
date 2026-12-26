@@ -1,1 +1,252 @@
-null
+{
+  "model": "gemini-3.5-flash-lite",
+  "promptVersion": "2026-12-26.5",
+  "date": "2026-12-26",
+  "documents": {
+    "total": 44,
+    "synthetic": 44,
+    "digital": 10,
+    "image": 34
+  },
+  "fields": [
+    {
+      "field": "documentType",
+      "digital": {
+        "correct": 10,
+        "printed": 10,
+        "extra": 0
+      },
+      "image": {
+        "correct": 34,
+        "printed": 34,
+        "extra": 0
+      }
+    },
+    {
+      "field": "vendor",
+      "digital": {
+        "correct": 10,
+        "printed": 10,
+        "extra": 0
+      },
+      "image": {
+        "correct": 34,
+        "printed": 34,
+        "extra": 0
+      }
+    },
+    {
+      "field": "documentNumber",
+      "digital": {
+        "correct": 10,
+        "printed": 10,
+        "extra": 0
+      },
+      "image": {
+        "correct": 34,
+        "printed": 34,
+        "extra": 0
+      }
+    },
+    {
+      "field": "issueDate",
+      "digital": {
+        "correct": 10,
+        "printed": 10,
+        "extra": 0
+      },
+      "image": {
+        "correct": 30,
+        "printed": 30,
+        "extra": 0
+      }
+    },
+    {
+      "field": "dueDate",
+      "digital": {
+        "correct": 7,
+        "printed": 7,
+        "extra": 0
+      },
+      "image": {
+        "correct": 9,
+        "printed": 9,
+        "extra": 0
+      }
+    },
+    {
+      "field": "currency",
+      "digital": {
+        "correct": 10,
+        "printed": 10,
+        "extra": 0
+      },
+      "image": {
+        "correct": 34,
+        "printed": 34,
+        "extra": 0
+      }
+    },
+    {
+      "field": "subtotal",
+      "digital": {
+        "correct": 10,
+        "printed": 10,
+        "extra": 0
+      },
+      "image": {
+        "correct": 34,
+        "printed": 34,
+        "extra": 0
+      }
+    },
+    {
+      "field": "discount",
+      "digital": {
+        "correct": 2,
+        "printed": 2,
+        "extra": 0
+      },
+      "image": {
+        "correct": 6,
+        "printed": 6,
+        "extra": 0
+      }
+    },
+    {
+      "field": "tax",
+      "digital": {
+        "correct": 9,
+        "printed": 9,
+        "extra": 0
+      },
+      "image": {
+        "correct": 28,
+        "printed": 28,
+        "extra": 0
+      }
+    },
+    {
+      "field": "serviceCharge",
+      "digital": {
+        "correct": 0,
+        "printed": 0,
+        "extra": 0
+      },
+      "image": {
+        "correct": 4,
+        "printed": 4,
+        "extra": 0
+      }
+    },
+    {
+      "field": "total",
+      "digital": {
+        "correct": 10,
+        "printed": 10,
+        "extra": 0
+      },
+      "image": {
+        "correct": 34,
+        "printed": 34,
+        "extra": 0
+      }
+    },
+    {
+      "field": "taxIncluded",
+      "digital": {
+        "correct": 10,
+        "printed": 10,
+        "extra": 0
+      },
+      "image": {
+        "correct": 34,
+        "printed": 34,
+        "extra": 0
+      }
+    },
+    {
+      "field": "lineItems.description",
+      "digital": {
+        "correct": 93,
+        "printed": 94,
+        "extra": 0
+      },
+      "image": {
+        "correct": 179,
+        "printed": 180,
+        "extra": 0
+      }
+    },
+    {
+      "field": "lineItems.quantity",
+      "digital": {
+        "correct": 94,
+        "printed": 94,
+        "extra": 0
+      },
+      "image": {
+        "correct": 180,
+        "printed": 180,
+        "extra": 0
+      }
+    },
+    {
+      "field": "lineItems.unitPrice",
+      "digital": {
+        "correct": 94,
+        "printed": 94,
+        "extra": 0
+      },
+      "image": {
+        "correct": 180,
+        "printed": 180,
+        "extra": 0
+      }
+    },
+    {
+      "field": "lineItems.lineTotal",
+      "digital": {
+        "correct": 94,
+        "printed": 94,
+        "extra": 0
+      },
+      "image": {
+        "correct": 180,
+        "printed": 180,
+        "extra": 0
+      }
+    }
+  ],
+  "untouched": {
+    "digital": 9,
+    "image": 33
+  },
+  "wrongValues": {
+    "total": 2,
+    "flagged": 0
+  },
+  "perDocument": {
+    "medianMs": 5900,
+    "slowestMs": 21765,
+    "costUsd": 0.004435,
+    "inputTokens": 3180,
+    "outputTokens": 1392
+  },
+  "failures": [
+    {
+      "key": "invoice-07",
+      "field": "lineItems.description",
+      "expected": "Paket makan siang",
+      "got": "Paket makan siang 4",
+      "flagged": false
+    },
+    {
+      "key": "receipt-06",
+      "field": "lineItems.description",
+      "expected": "Orange juice #32",
+      "got": "orange juice #32",
+      "flagged": false
+    }
+  ]
+}

@@ -62,7 +62,7 @@
       },
       "model": {
         "title": "Model AI",
-        "detail": "Gemini mengembalikan nilai dan nomor kata dalam skema tetap."
+        "detail": "Gemini menerima kata-katanya, ditambah gambar halaman yang perlu OCR, lalu mengembalikan nilai dan nomor kata dalam skema tetap."
       },
       "review": {
         "title": "Pemeriksaan",
@@ -88,7 +88,7 @@
     },
     "privacy": {
       "title": "Privasi dan batasan",
-      "data": "Ini demo publik, jadi jangan unggah dokumen rahasia. Kata-kata di dokumen yang diunggah dikirim ke Google Gemini, dan berkasnya disimpan secara privat di Cloudflare R2. Dokumen, koreksi, dan berkas dihapus setiap hari pukul 03.00 WIB.",
+      "data": "Ini demo publik, jadi jangan unggah dokumen rahasia. Kata-kata di dokumen yang diunggah, serta gambar halaman hasil foto atau scan, dikirim ke Google Gemini, dan berkasnya disimpan secara privat di Cloudflare R2. Dokumen, koreksi, dan berkas dihapus setiap hari pukul 03.00 WIB.",
       "limits": "Unggahan dibatasi per ruang kerja, per jaringan, dan per hari. Contoh tidak pernah mengurangi jatah, dan hasilnya sudah disimpan sebelumnya."
     },
     "footer": "SorotNota adalah proyek portofolio. Semua perusahaan, orang, dan dokumen di dalamnya fiktif."
@@ -220,7 +220,7 @@
     "unavailable": "Unggahan sedang tidak tersedia. Dokumen Anda dan contoh tetap berfungsi.",
     "left": "Sisa {count} dari {limit} unggahan hari ini",
     "privacyTitle": "Jangan unggah dokumen rahasia",
-    "privacy": "Ini demo publik. Kata-kata di dokumen Anda dikirim ke Google Gemini untuk dibaca, dan filenya disimpan secara privat di Cloudflare R2. Semuanya dihapus setiap hari pukul 03.00 WIB.",
+    "privacy": "Ini demo publik. Kata-kata di dokumen Anda, serta gambar halaman hasil foto atau scan, dikirim ke Google Gemini untuk dibaca, dan filenya disimpan secara privat di Cloudflare R2. Semuanya dihapus setiap hari pukul 03.00 WIB.",
     "files": "File",
     "clear": "Bersihkan daftar",
     "open": "Buka",
@@ -356,7 +356,7 @@
     "MISSING_REQUIRED": "{field} wajib ada sebelum menyetujui.",
     "TOTAL_MISMATCH": "Jumlah bagian {sum}, total tertulis {total}. Selisih: {difference}.",
     "LINES_MISMATCH": "Jumlah baris {sum}, subtotal tertulis {subtotal}.",
-    "UNGROUNDED": "Nilai ini tidak ditemukan di dokumen. Bandingkan sendiri.",
+    "UNGROUNDED": "Kata yang cocok dengan nilai ini tidak ditemukan. Bandingkan sendiri.",
     "AMBIGUOUS_DATE": "Tanggal ini bisa dibaca dengan dua cara. Pilih satu.",
     "POSSIBLE_DUPLICATE": "Vendor, nomor, dan total sama dengan {document}.",
     "openDuplicate": "Buka"

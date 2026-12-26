@@ -70,6 +70,13 @@ describe("groundExtraction", () => {
     expect(header("vendor", { value: "TOKO\u0000MAJU\ud800", wordIds: [0, 1] })).toMatchObject({ raw: "TOKO MAJU", value: "TOKO MAJU", grounded: true });
   });
 
+  it("reads an amount that the model copied as printed", () => {
+    for (const value of ["25.000", "25.000,00", "Rp 25.000", "25,000.00"]) expect(header("total", { value, wordIds: [id("25.000,00")] }), value).toMatchObject({ raw: value, value: 2_500_000, grounded: true });
+    // still compared with the words, so a wrong copy is not accepted as found
+    expect(header("total", { value: "2.500", wordIds: [id("25.000,00")] })).toMatchObject({ value: 250_000, wordIds: [], grounded: false });
+    expect(header("total", { value: "25.00.0", wordIds: [id("25.000,00")] })).toMatchObject({ value: null, grounded: false });
+  });
+
   it("keeps an unreadable value only as raw text", () => {
     expect(header("total", { value: "about 25", wordIds: [id("25.000,00")] })).toEqual({ raw: "about 25", value: null, wordIds: [], grounded: false, candidates: [] });
     expect(header("total", { value: "-25000", wordIds: [] })).toMatchObject({ value: null, grounded: false });
@@ -90,6 +97,27 @@ describe("groundExtraction", () => {
   it("stores a discount as positive although it is printed with a minus sign", () => {
     expect(header("discount", { value: "5000", wordIds: [id("-5.000")] })).toMatchObject({ value: 500_000, grounded: true });
     expect(header("tax", { value: "5000", wordIds: [id("-5.000")] })).toMatchObject({ grounded: false });
+  });
+
+  it("accepts a discount that the model copied with its minus sign, but no other negative amount", () => {
+    expect(header("discount", { value: "-5.000", wordIds: [id("-5.000")] })).toMatchObject({ value: 500_000, grounded: true });
+    for (const value of ["(5.000)", "5.000-", "−5.000"]) expect(header("discount", { value, wordIds: [id("-5.000")] }), value).toMatchObject({ value: 500_000 });
+    expect(header("tax", { value: "-5.000", wordIds: [id("-5.000")] })).toMatchObject({ value: null, grounded: false });
+  });
+
+  it("never reads a dollar price with three decimals as thousands", () => {
+    const fuel = makePage(["Fuel $3.499 $1,499"]);
+    const unitPrice = (value: string, currency: "USD" | "IDR", wordId: number) => groundExtraction(aiAnswer({ currency: { value: currency, wordIds: [] }, lineItems: [{ description: none(), quantity: none(), unitPrice: { value, wordIds: [wordId] }, lineTotal: none() }] }), [fuel], "RECEIPT").lineItems[0]!.unitPrice;
+    expect(unitPrice("3.499", "USD", 1)).toMatchObject({ value: null, grounded: false });
+    expect(unitPrice("1,499", "USD", 2)).toMatchObject({ value: 149_900, grounded: true });
+    expect(unitPrice("3.499", "IDR", 1)).toMatchObject({ value: 349_900 });
+  });
+
+  it("finds a date whose words are listed as year, month, day", () => {
+    const dated = makePage(["Tanggal 18 Desember 2026"]);
+    const issueDate = (wordIds: number[]) => groundExtraction(aiAnswer({ issueDate: { value: "2026-12-18", wordIds } }), [dated], "RECEIPT").fields.issueDate;
+    expect(issueDate([3, 2, 1])).toMatchObject({ value: "2026-12-18", wordIds: [1, 2, 3], grounded: true });
+    expect(issueDate([3, 1])).toMatchObject({ wordIds: [], grounded: false });
   });
 
   it("checks line items, including quantities and negative totals", () => {

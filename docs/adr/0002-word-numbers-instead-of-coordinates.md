@@ -13,4 +13,4 @@ The app shows no confidence percentage. It shows facts instead: source found, no
 ## Consequences
 - A highlight is always a real word of the document.
 - A wrong value next to a matching word is still possible, so a person approves every document.
-- If OCR misses a word, its value cannot be grounded. The accuracy page must report this openly.
+- If OCR misses a word, its value cannot be grounded, even when the model reads it from the picture ([ADR 6](0006-pictures-for-pages-that-need-ocr.md)). The accuracy page must report this openly.

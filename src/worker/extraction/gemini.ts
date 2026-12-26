@@ -28,7 +28,7 @@ export function createGeminiProvider(options: { apiKey: string; model: string; b
   const client = new GoogleGenAI({ apiKey: options.apiKey, httpOptions: { baseUrl: options.baseUrl } });
   return {
     model: options.model,
-    async extract(pages, signal) {
+    async extract(pages, pictures, signal) {
       const answer = await client.interactions.create(
         {
           model: options.model,
@@ -37,7 +37,10 @@ export function createGeminiProvider(options: { apiKey: string; model: string; b
           // a long answer must not trigger extra requests that our quota never sees
           automatic_continuation: false,
           system_instruction: SYSTEM_PROMPT,
-          input: promptInput(pages),
+          input: [
+            { type: "text", text: promptInput(pages) },
+            ...pictures.flatMap(({ pageNumber, jpeg }) => [{ type: "text" as const, text: `Picture of page ${pageNumber}:` }, { type: "image" as const, data: jpeg.toString("base64"), mime_type: "image/jpeg" as const }]),
+          ],
           response_format: { type: "text", mime_type: "application/json", schema: RESPONSE_SCHEMA },
         },
         // our own loop counts and pays for every call, so the client must not repeat one

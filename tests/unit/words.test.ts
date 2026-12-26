@@ -1,6 +1,7 @@
 import sharp from "sharp";
 import { afterAll, describe, expect, it } from "vitest";
 import type { Word } from "@/shared/extraction";
+import { takePicture } from "@/worker/words/image";
 import { normalizePages } from "@/worker/words/normalize";
 import { createOcr } from "@/worker/words/ocr";
 import { isUsableText, openPdf } from "@/worker/words/pdf";
@@ -38,8 +39,10 @@ describe("normalizePages", () => {
 
 describe("text layer", () => {
   it("reads words with boxes around them, without OCR", async () => {
-    const { pages, wordSource } = await readWords({ bytes: makePdf(["Invoice INV-001 total Rp 1.500.000", "Second page has enough words"]), mimeType: "application/pdf" }, ocr, signal);
+    const { pages, wordSource, pictures } = await readWords({ bytes: makePdf(["Invoice INV-001 total Rp 1.500.000", "Second page has enough words"]), mimeType: "application/pdf" }, ocr, signal);
     expect(wordSource).toBe("PDF_TEXT");
+    // a page with its own text never leaves as a picture
+    expect(pictures).toEqual([]);
     expect(pages.map((page) => page.words.map((word) => word.text).join(" "))).toEqual(["Invoice INV-001 total Rp 1.500.000", "Second page has enough words"]);
     // drawn at 72, 700 from the bottom left of a 612 x 792 page
     expectAt(pages[0]!.words[0]!, pages[0]!, 75, 792 - 703);
@@ -86,17 +89,48 @@ describe("OCR", { timeout: 25_000 }, () => {
 
   it("applies the orientation a phone stores in the file", async () => {
     // stored lying on its side, with the tag that tells viewers to turn it back
-    const photo = await sharp(drawText(width, height, texts)).rotate(-90).jpeg().withMetadata({ orientation: 6 }).toBuffer();
-    const { pages } = await readWords({ bytes: new Uint8Array(photo), mimeType: "image/jpeg" }, ocr, signal);
+    const photo = await sharp(drawText(width, height, texts)).rotate(-90).jpeg().withExif({ IFD0: { Copyright: "private note" } }).withMetadata({ orientation: 6 }).toBuffer();
+    const { pages, pictures } = await readWords({ bytes: new Uint8Array(photo), mimeType: "image/jpeg" }, ocr, signal);
     expect(pages[0]).toMatchObject({ width, height });
     expectAt(find(pages[0]!.words, "1.250.000"), pages[0]!, 850, 390);
+    // the picture for the model stands upright and carries nothing else from the phone
+    expect(pictures.map((picture) => picture.pageNumber)).toEqual([1]);
+    expect(await sharp(pictures[0]!.jpeg).metadata()).toMatchObject({ width, height });
+    expect((await sharp(pictures[0]!.jpeg).metadata()).exif).toBeUndefined();
+  });
+
+  it("reads print in a shadow and next to a dark table", async () => {
+    const shade = Buffer.from(`<svg width="${width}" height="${height}"><defs><linearGradient id="g"><stop offset="0.3" stop-color="#fff"/><stop offset="0.8" stop-color="#555"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`);
+    const shaded = await sharp(drawText(width, height, texts)).composite([{ input: shade, blend: "multiply" }]).png().toBuffer();
+    const photo = await sharp(shaded).extend({ top: 150, bottom: 150, left: 150, right: 150, background: "#080808" }).jpeg().toBuffer();
+    const { pages } = await readWords({ bytes: new Uint8Array(photo), mimeType: "image/jpeg" }, ocr, signal);
+    expectAt(find(pages[0]!.words, "1.250.000"), pages[0]!, 1000, 540);
+    find(pages[0]!.words, "Subtotal");
   });
 
   it("reads a scanned PDF page", async () => {
-    const { pages, wordSource } = await readWords({ bytes: await makeScannedPdf(drawText(width, height, texts), width, height), mimeType: "application/pdf" }, ocr, signal);
+    const { pages, wordSource, pictures } = await readWords({ bytes: await makeScannedPdf(drawText(width, height, texts), width, height), mimeType: "application/pdf" }, ocr, signal);
     expect(wordSource).toBe("OCR");
     expect(pages[0]).toMatchObject({ width: width / 2, height: height / 2 });
     expectAt(find(pages[0]!.words, "1.250.000"), pages[0]!, 425, 195);
+    expect(pictures).toHaveLength(1);
+  });
+
+  it("reports a tiny or very narrow image as unreadable instead of failing", async () => {
+    for (const [w, h] of [[1, 1], [5, 5], [3000, 20], [5000, 1]] as const) {
+      const bytes = await sharp({ create: { width: w, height: h, channels: 3, background: "#fff" } }).png().toBuffer();
+      await expect(readWords({ bytes: new Uint8Array(bytes), mimeType: "image/png" }, ocr, signal), `${w}x${h}`).rejects.toMatchObject({ reason: "UNREADABLE_DOCUMENT" });
+    }
+  });
+
+  it("keeps a long receipt wide enough to read, and shrinks an ordinary photo", async () => {
+    const size = async (w: number, h: number) => {
+      const { width: x, height: y } = await sharp(await takePicture(await sharp({ create: { width: w, height: h, channels: 3, background: "#fff" } }).png().toBuffer())).metadata();
+      return [x, y];
+    };
+    expect(await size(1000, 5000)).toEqual([800, 4000]);
+    expect(await size(3000, 4000)).toEqual([1200, 1600]);
+    expect(await size(400, 600)).toEqual([400, 600]);
   });
 
   it("reports a file without words as unreadable", async () => {

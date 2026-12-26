@@ -145,7 +145,7 @@ describe("AI failures", () => {
   it("makes no further call after the job was cancelled", async () => {
     const document = await upload();
     const cancelled = new AbortController();
-    const extract = vi.fn(async (_: unknown, callSignal: AbortSignal) => {
+    const extract = vi.fn(async (_: unknown, __: unknown, callSignal: AbortSignal) => {
       cancelled.abort(new Error("shutting down"));
       callSignal.throwIfAborted();
       return answer(null)();

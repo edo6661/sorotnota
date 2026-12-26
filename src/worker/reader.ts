@@ -35,7 +35,7 @@ export function createReader({ db, storage, ocr, provider, quota, delays }: Depe
     const stored = await storage.get(document.storageKey);
     if (!stored) throw new Error("the uploaded file is missing");
     const bytes = new Uint8Array(await new Response(stored.body).arrayBuffer());
-    const { pages, wordSource } = await readWords({ bytes, mimeType: document.mimeType }, ocr, signal);
+    const { pages, wordSource, pictures } = await readWords({ bytes, mimeType: document.mimeType }, ocr, signal);
 
     const pay = async () => {
       try {
@@ -45,7 +45,7 @@ export function createReader({ db, storage, ocr, provider, quota, delays }: Depe
         throw error;
       }
     };
-    const { result, inputTokens, outputTokens } = await extract({ provider, pages, pay, signal, delays });
+    const { result, inputTokens, outputTokens } = await extract({ provider, pages, pictures, pay, signal, delays });
     return { pages, wordSource, result, inputTokens, outputTokens, model: provider.model, promptVersion: PROMPT_VERSION, durationMs: Math.round(performance.now() - startedAt) };
   }
 

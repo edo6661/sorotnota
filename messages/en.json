@@ -62,7 +62,7 @@
       },
       "model": {
         "title": "AI model",
-        "detail": "Gemini returns values and word numbers in a fixed schema."
+        "detail": "Gemini gets the words, plus a picture of pages that needed OCR, and returns values and word numbers in a fixed schema."
       },
       "review": {
         "title": "Checks",
@@ -88,7 +88,7 @@
     },
     "privacy": {
       "title": "Privacy and limits",
-      "data": "This is a public demo, so do not upload confidential documents. The words on an uploaded document are sent to Google Gemini, and the file is stored privately on Cloudflare R2. Documents, corrections, and files are deleted every day at 03:00 WIB.",
+      "data": "This is a public demo, so do not upload confidential documents. The words of an uploaded document, and pictures of photographed or scanned pages, are sent to Google Gemini, and the file is stored privately on Cloudflare R2. Documents, corrections, and files are deleted every day at 03:00 WIB.",
       "limits": "Uploads are limited per workspace, per network, and per day. Samples never count toward the limit, and their results were stored in advance."
     },
     "footer": "SorotNota is a portfolio project. Every company, person, and document in it is fictional."
@@ -220,7 +220,7 @@
     "unavailable": "Uploads are not available right now. Your existing documents and the samples still work.",
     "left": "{count} of {limit} uploads left today",
     "privacyTitle": "Do not upload confidential documents",
-    "privacy": "This is a public demo. The words on your document are sent to Google Gemini to be read, and the file is stored privately on Cloudflare R2. Everything is deleted daily at 03:00 WIB.",
+    "privacy": "This is a public demo. The words of your document, and pictures of photographed or scanned pages, are sent to Google Gemini to be read, and the file is stored privately on Cloudflare R2. Everything is deleted daily at 03:00 WIB.",
     "files": "Files",
     "clear": "Clear list",
     "open": "Open",
@@ -356,7 +356,7 @@
     "MISSING_REQUIRED": "{field} is required before you can approve.",
     "TOTAL_MISMATCH": "Parts add up to {sum}, total says {total}. Difference: {difference}.",
     "LINES_MISMATCH": "Lines add up to {sum}, subtotal says {subtotal}.",
-    "UNGROUNDED": "This value was not found on the document. Compare it yourself.",
+    "UNGROUNDED": "No matching words were found for this value. Compare it yourself.",
     "AMBIGUOUS_DATE": "This date can be read two ways. Choose one.",
     "POSSIBLE_DUPLICATE": "Same vendor, number, and total as {document}.",
     "openDuplicate": "Open it"
